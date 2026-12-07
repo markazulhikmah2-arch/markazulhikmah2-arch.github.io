@@ -1,0 +1,24 @@
+{
+  "name": "Edit Flow — এডিটরের কাজের ঘর",
+  "short_name": "Edit Flow",
+  "description": "ভিডিও এডিটরের প্রোডাক্টিভিটি, রুটিন, প্রজেক্ট ও Skills to Bills কোর্স ট্র্যাকার",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#f4f4f6",
+  "theme_color": "#111216",
+  "lang": "bn",
+  "categories": ["productivity", "education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "ফোকাস", "url": "./#focus"},
+    {"name": "রুটিন", "url": "./#routine"},
+    {"name": "Skills to Bills", "url": "./#course"}
+  ]
+}
