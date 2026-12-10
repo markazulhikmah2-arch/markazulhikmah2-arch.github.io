@@ -66,15 +66,32 @@ const TPL={
  outreach:['নতুন ক্লায়েন্টকে পিচ',c=>`Hi ${c.client}, I came across your videos and really liked [something specific]. I'm a video editor focused on [your niche]. I made a quick idea for how your next video could hook viewers in the first 3 seconds. Would you like me to send it over?`],
  nudge:['অপেক্ষার ফলো-আপ',c=>`Hi ${c.who}, just following up on: ${c.what}. Could you let me know when you get a chance? Thanks!`]};
 
+/* ================= v6 constants ================= */
+const AREAS_DEF=[{id:'a-client',n:'ক্লায়েন্ট এডিট',pri:'p',c:'#4b57ff'},{id:'a-qafila',n:'Hajj Umrah Qafila',pri:'p',c:'#0ea5a4'},{id:'a-hikmah',n:'Al Hikmah Foundation',pri:'s',c:'#8b5cf6'},{id:'a-course',n:'Skills to Bills কোর্স',pri:'s',c:'#f59e0b'}];
+const CH_DEF=[{id:'c-qfb',n:'Qafila · Facebook',area:'a-qafila',per:7},{id:'c-hfb',n:'Al Hikmah · Facebook',area:'a-hikmah',per:3},{id:'c-hyt',n:'Al Hikmah · YouTube',area:'a-hikmah',per:1}];
+const PT={poster:'পোস্টার',reel:'রিল / শর্টস',video:'ভিডিও',ad:'ভিডিও অ্যাড',update:'আপডেট / ঘোষণা'};
+const PST=[['আইডিয়া','#8b8f99'],['ডিজাইন / এডিট','#2f55ee'],['অনুমোদন বাকি','#c27803'],['পোস্ট হয়েছে','#0b8656']];
+const REASONS={client:'জরুরি ক্লায়েন্টের কাজ',sudden:'হঠাৎ আসা কাজ',tired:'ক্লান্তি / অসুস্থতা',phone:'ফোন / সোশ্যাল মিডিয়া',tight:'রুটিন বেশি টাইট',family:'পরিবার / ব্যক্তিগত',other:'অন্যান্য'};
+const LIB_DEF=[
+ {id:'l1',type:'prompt',area:'a-qafila',t:'Qafila দৈনিক পোস্টারের ক্যাপশন',b:'তুমি একটি হজ ও উমরাহ কাফেলার সোশ্যাল মিডিয়া কনটেন্ট রাইটার। আজকের পোস্টারের বিষয়: {বিষয়}।\nবাংলায় ৩টা ভিন্ন ক্যাপশন লেখো: প্রথম লাইনে মনোযোগ কাড়া হুক, মাঝে ২-৩ লাইনের মূল কথা, শেষে যোগাযোগের CTA ({ফোন নম্বর})।\nকুরআন বা হাদিস উদ্ধৃত করলে সূত্র দাও; নিশ্চিত না হলে উদ্ধৃতি দিয়ো না।\nশেষে ৮টা প্রাসঙ্গিক হ্যাশট্যাগ।'},
+ {id:'l2',type:'prompt',area:'a-hikmah',t:'Foundation প্রজেক্ট আপডেট পোস্ট',b:'Al Hikmah Foundation-এর জন্য একটা প্রজেক্ট আপডেট পোস্ট লেখো।\nপ্রজেক্ট: {প্রজেক্টের নাম}\nকী হয়েছে: {সংক্ষেপে}\nকতজন উপকৃত: {সংখ্যা}\nটোন: আন্তরিক, স্বচ্ছ, অতিরঞ্জন ছাড়া।\nকাঠামো: হুক → কী করেছি → ফলাফল → দাতাদের ধন্যবাদ → পরের পদক্ষেপ ও কীভাবে যুক্ত হওয়া যায়।'},
+ {id:'l3',type:'prompt',area:'',t:'YouTube টাইটেল, বর্ণনা ও ট্যাগ (SEO)',b:'ভিডিওর বিষয়: {বিষয়}। লক্ষ্য দর্শক: {দর্শক}।\n১০টা টাইটেল আইডিয়া দাও (৬০ অক্ষরের মধ্যে, মূল কিওয়ার্ড শুরুতে)।\nএকটা SEO-বান্ধব বর্ণনা: প্রথম ২ লাইনে কিওয়ার্ড, টাইমস্ট্যাম্পের জায়গা, শেষে CTA।\n১৫টা ট্যাগ, আর থাম্বনেইলের জন্য ৩-৪ শব্দের ৩টা লেখা।'},
+ {id:'l4',type:'prompt',area:'',t:'রিল / শর্টসের হুক ও স্ক্রিপ্ট',b:'বিষয়: {বিষয়}।\n৩০-৪৫ সেকেন্ডের রিলের জন্য ৫টা হুক দাও (প্রথম ৩ সেকেন্ড)।\nতারপর সেরা হুক দিয়ে শট-বাই-শট স্ক্রিপ্ট: প্রতিটা শটে ভিজ্যুয়াল, অন-স্ক্রিন টেক্সট আর ভয়েসওভার।'},
+ {id:'l5',type:'prompt',area:'',t:'পেজ / চ্যানেলের SEO ও মার্কেটিং অডিট',b:'আমার পেজ বা চ্যানেল: {লিংক}।\nএই দিকগুলো ধরে ভুল খুঁজে দাও আর প্রতিটার সমাধান দাও: নাম ও বায়োতে কিওয়ার্ড, প্রোফাইল ও কভার, পোস্টের নিয়মিততা, হুক, CTA, হ্যাশট্যাগ, পোস্টের সময়, এনগেজমেন্ট, কমেন্টের উত্তর।\nশেষে ৩০ দিনের একটা উন্নতির পরিকল্পনা।'},
+ {id:'l6',type:'sop',area:'a-qafila',t:'দৈনিক পোস্টার: বানানো থেকে পোস্ট',b:'১. মাসের শুরুতে ৩০টা বিষয় ঠিক করো (কনটেন্ট › সিরিজ বানাও)।\n২. Canva টেমপ্লেটে একসাথে পুরো সপ্তাহের পোস্টার বানাও।\n৩. ক্যাপশন প্রম্পট দিয়ে ক্যাপশন লেখো, তথ্য যাচাই করো।\n৪. Meta Business Suite-এ পুরো সপ্তাহ শিডিউল করো।\n৫. পোস্ট হলে কনটেন্ট ক্যালেন্ডারে “পোস্ট হয়েছে” করো, সপ্তাহ শেষে রিচ লিখে রাখো।'},
+ {id:'l7',type:'sop',area:'a-qafila',t:'মাসিক ভিডিও অ্যাড চালানো',b:'১. মাসের প্রথম সপ্তাহে অ্যাডের বার্তা ও অফার ঠিক করো।\n২. স্ক্রিপ্ট লিখে শুটিং (Fahad ভাইয়ের ভিডিও বা কাফেলার ফুটেজ)।\n৩. এডিট: প্রথম ৩ সেকেন্ডে হুক, সাবটাইটেল, শেষে স্পষ্ট CTA।\n৪. 9:16 আর 1:1 দুই সাইজে এক্সপোর্ট।\n৫. বাজেট আর টার্গেট অডিয়েন্স ঠিক করে অ্যাড চালু করো।\n৬. ৭ দিন পর ফলাফল দেখে লেখা বা ভিডিও বদলাও।\n৭. মাস শেষে খরচ, মেসেজ আর বুকিংয়ের সংখ্যা লিখে রাখো।'},
+ {id:'l8',type:'sop',area:'a-hikmah',t:'Foundation প্রজেক্টের কনটেন্ট',b:'১. প্রজেক্ট শুরুর আগে ঘোষণা পোস্ট ও ভিডিও।\n২. কাজের দিনে ছবি ও ছোট ভিডিও সংগ্রহ (অনুমতি নিয়ে, মানুষের মর্যাদা রেখে)।\n৩. ২৪ ঘণ্টার মধ্যে আপডেট পোস্ট।\n৪. সপ্তাহের মধ্যে মোশন গ্রাফিক্স বা রিল।\n৫. মাস শেষে স্বচ্ছতা রিপোর্ট: কত টাকা, কোথায়, কতজন উপকৃত।'}];
+
 /* ================= state ================= */
 const blk=(s,e,k,t)=>({id:uid(),s,e,k,t});
 function defRoutine(){return{off:[5],work:[blk('06:30','07:00','plan','সকালের রুটিন: পানি, হাঁটা, আজকের টপ ৩ বাছা'),blk('09:00','11:30','deep','ডিপ ওয়ার্ক ১: ক্লায়েন্ট এডিট, ফ্রগ আগে'),blk('11:30','12:00','admin','মেসেজ ব্যাচ ১'),blk('12:00','13:30','edit','রিভিশন / কালার / সাউন্ড'),blk('13:30','14:30','brk','লাঞ্চ ও বিশ্রাম'),blk('14:30','16:30','deep','ডিপ ওয়ার্ক ২'),blk('16:30','17:00','out','আউটরিচ: আজকের পিচগুলো পাঠাও'),blk('17:00','17:30','admin','মেসেজ ব্যাচ ২'),blk('17:30','17:45','plan','শাটডাউন রুটিন'),blk('20:00','21:00','course','Skills to Bills: ক্লাস দেখা'),blk('21:00','21:45','prac','শেখা জিনিস প্র্যাকটিস')],
  free:[blk('09:00','09:30','plan','সাপ্তাহিক রিভিউ ও প্ল্যান'),blk('10:00','11:30','course','কোর্সের বাকি ক্লাস'),blk('11:30','12:30','prac','পোর্টফোলিও প্র্যাকটিস'),blk('17:00','18:30','life','পরিবার / বাইরে ঘোরা')]}}
 function defCourse(){return{name:'Skills to Bills',by:'Digital Dropouts',start:dk(),goal:6,inc:50000,pitch:5,modules:[],events:[],qs:[],wins:[],earn:[],out:{},miles:MILES.map((n,i)=>({id:'m'+i,n,done:false,at:0}))}}
-function blank(){return{v:2,updatedAt:0,demo:false,onb:false,set:{name:'',cap:5,wip:3,soft:true,rate:2000,rnotif:true,macBackup:false,lastBackup:'',lastExport:''},projects:[],tasks:[],waiting:[],sessions:[],habits:HAB.map(h=>({...h})),hlog:{},timer:{run:false,m:'pomo',ph:'work',st:0,acc:0,pid:'',sg:'cut',n:0,box:45,brk:0,over:false},qc:{},reviews:{},shut:{},brief:'',routine:defRoutine(),rlog:{},rday:{},course:defCourse()}}
-function fix(o){const b=blank();o={...b,...o};o.set={...b.set,...o.set};o.timer={...b.timer,...o.timer};o.routine={...b.routine,...(o.routine||{})};o.course={...b.course,...(o.course||{})};
+function blank(){return{v:2,since:dk(),updatedAt:0,demo:false,onb:false,set:{name:'',cap:5,wip:3,soft:true,rate:2000,rnotif:true,macBackup:false,lastBackup:'',lastExport:'',ap:{sheet:'1LFbsTp-etsJok_moDDFyINcJiVRJyjEdkFDnX5nzOj8',ch:'c-qfb',url:'',key:'',last:0,try:0,err:'',gone:[]}},projects:[],tasks:[],waiting:[],sessions:[],habits:HAB.map(h=>({...h})),hlog:{},timer:{run:false,m:'pomo',ph:'work',st:0,acc:0,pid:'',sg:'cut',n:0,box:45,brk:0,over:false},qc:{},reviews:{},shut:{},brief:'',routine:defRoutine(),rlog:{},rday:{},course:defCourse(),areas:AREAS_DEF.map(a=>({...a})),goals:[],channels:CH_DEF.map(c=>({...c})),posts:[],lib:LIB_DEF.map(x=>({...x})),rreason:{}}}
+function fix(o){const b=blank();o={...b,...o};if(o.demo)o=stripDemo(o);o.set={...b.set,...o.set};o.timer={...b.timer,...o.timer};o.routine={...b.routine,...(o.routine||{})};o.course={...b.course,...(o.course||{})};
  for(const k of['projects','tasks','waiting','sessions','habits'])if(!Array.isArray(o[k]))o[k]=b[k];
  for(const k of['modules','events','qs','wins','earn','miles'])if(!Array.isArray(o.course[k]))o.course[k]=b.course[k];
+ for(const k of['areas','goals','channels','posts','lib'])if(!Array.isArray(o[k]))o[k]=b[k];if(!o.rreason||typeof o.rreason!=='object')o.rreason={};
  for(const k of['hlog','qc','reviews','shut','rlog','rday'])if(!o[k]||typeof o[k]!=='object')o[k]={};
  if(!o.course.out||typeof o.course.out!=='object')o.course.out={};
  o.course.modules.forEach(m=>{if(!Array.isArray(m.lessons))m.lessons=[]});return o}
@@ -116,11 +133,20 @@ function demo(){
  for(let o=0;o<7;o++)c.out[d(-o)]={p:o?[5,4,0,6,3,5][o-1]:2,r:o===2||o===5?1:0,w:o===5?1:0};
  S.timer.pid='p1';return S}
 
+let demoStripped=false;
+function stripDemo(o){const off={p1:5,p2:9,p3:3,p4:20,p5:80,p6:25};let T0=Date.now();for(const p of o.projects||[])if(off[p.id]&&p.created){T0=p.created+off[p.id]*DAY;break}
+ const ids=new Set(['p1','p2','p3','p4','p5','p6','k1','k2','k3','k4','k5','k6','k7','w1','cm1','cm2','e1','e2','q1','v1']),d0=dk(new Date(T0));
+ o.projects=(o.projects||[]).filter(p=>!ids.has(p.id));o.tasks=(o.tasks||[]).filter(k=>!ids.has(k.id));o.waiting=(o.waiting||[]).filter(w=>!ids.has(w.id));
+ o.sessions=(o.sessions||[]).filter(x=>x.t>=T0);for(const k of['hlog','rlog'])if(o[k])for(const d of Object.keys(o[k]))if(d<d0)delete o[k][d];
+ if(o.qc)for(const k of Object.keys(o.qc))if(ids.has(k))delete o.qc[k];if(o.timer&&ids.has(o.timer.pid))o.timer.pid='';
+ const c=o.course;if(c){c.modules=(c.modules||[]).filter(m=>!ids.has(m.id));c.events=(c.events||[]).filter(e=>!ids.has(e.id));c.qs=(c.qs||[]).filter(q=>!ids.has(q.id));c.wins=(c.wins||[]).filter(w=>!ids.has(w.id));
+  if(c.out)for(const d of Object.keys(c.out))if(d<=d0)delete c.out[d];(c.miles||[]).forEach(m=>{if(m.done&&!m.at)m.done=false});if(c.start===dk(new Date(T0-18*DAY)))c.start=d0}
+ o.demo=false;o.updatedAt=Date.now();demoStripped=true;return o}
 const LS='editflow';
 const INCLAUDE=!!(window.claude&&window.claude.use);
 const STANDALONE_UI=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let deferredInstall=null,swOK=false,baseTitle='Edit Flow';
-let S=(()=>{try{const j=localStorage.getItem(LS);if(j)return fix(JSON.parse(j))}catch(e){}return demo()})();
+let S=(()=>{try{const j=localStorage.getItem(LS);if(j)return fix(JSON.parse(j))}catch(e){}return blank()})();
 
 /* ================= storage & sync (offline-first) ================= */
 let ref=null,saving=false,again=false,qt=0,cloud=false,dirty=(()=>{try{return localStorage.getItem(LS+'.dirty')==='1'}catch(e){return false}})();
@@ -142,7 +168,7 @@ async function connect(){
  try{ref=db.doc('data/users/'+id+'/state')}catch(e){status();return}
  ref.onSnapshot(s=>{if(s.metadata.fromCache)return;cloud=true;
   const r=s.exists?s.data():null,ru=r?.updatedAt||0;
-  if(r&&ru>(S.updatedAt||0)){S=fix(JSON.parse(JSON.stringify(r)));dirty=false;saveLocal();if($('#ov').hidden)render();else nav()}
+  if(r&&ru>(S.updatedAt||0)){S=fix(JSON.parse(JSON.stringify(r)));dirty=S.updatedAt>ru;saveLocal();if(dirty){clearTimeout(qt);qt=setTimeout(push,300)}if($('#ov').hidden)render();else nav()}
   else if(!r||ru<(S.updatedAt||0)||dirty){clearTimeout(qt);qt=setTimeout(push,300)}
   status()},()=>{cloud=false;status()});
 }
@@ -157,9 +183,21 @@ const hToday=()=>S.hlog[dk()]||(S.hlog[dk()]=[]);
 function hSet(id,on){const l=hToday(),i=l.indexOf(id);if(on&&i<0)l.push(id);if(!on&&i>=0)l.splice(i,1)}
 function streakOf(has){let n=0,d=dk();if(!has(d))d=addD(d,-1);while(has(d)&&n<999){n++;d=addD(d,-1)}return n}
 const hStreak=id=>streakOf(k=>(S.hlog[k]||[]).includes(id));
-function setStage(p,s){s=Math.max(0,Math.min(6,s));if(s===p.stage)return;if(s===3)p.revUsed=(+p.revUsed||0)+1;p.stage=s;p.stageAt=Date.now();
+const STEP_BASE=['ব্রিফ বুঝে নেওয়া ও কিকঅফ মেসেজ','ফুটেজ ও অ্যাসেট সংগ্রহ, ফোল্ডার তৈরি','রাফ কাট','ফাইন কাট ও পেসিং','কালার গ্রেডিং','সাউন্ড মিক্স ও মিউজিক','QC চেকলিস্ট','এক্সপোর্ট ও ডেলিভারি'];
+const STEP_EXTRA={'YouTube 16:9':['থাম্বনেইল ও টাইটেল আইডিয়া','চ্যাপ্টার মার্কার ও এন্ড স্ক্রিন'],'Reels / TikTok 9:16':['প্রথম ৩ সেকেন্ডের হুক','ক্যাপশন / সাবটাইটেল','সেফ জোন চেক'],'Shorts 9:16':['প্রথম ৩ সেকেন্ডের হুক','ক্যাপশন / সাবটাইটেল'],'Instagram 4:5':['ক্যাপশন / সাবটাইটেল','কভার ফ্রেম'],'পডকাস্ট':['মাল্টিক্যাম সিঙ্ক','সেরা ক্লিপ বাছাই','সাবটাইটেল'],'ওয়েডিং / ইভেন্ট':['হাইলাইট মোমেন্ট বাছাই','মিউজিক লাইসেন্স','প্রিভিউ লিংক পাঠানো'],'অ্যাড / কমার্শিয়াল':['ব্র্যান্ড গাইডলাইন মিলানো','লোগো ও CTA','একাধিক রেশিওতে এক্সপোর্ট']};
+const mkSteps=pl=>{const b=[...STEP_BASE];b.splice(6,0,...(STEP_EXTRA[pl]||[]));return b.map(t=>({id:uid(),t,done:false}))};
+const auto=()=>S.set.auto!==false;
+function setStage(p,s){s=Math.max(0,Math.min(6,s));if(s===p.stage)return;const from=p.stage;if(s===3)p.revUsed=(+p.revUsed||0)+1;p.stage=s;p.stageAt=Date.now();
  if(s>=5&&!p.deliveredAt)p.deliveredAt=Date.now();if(s<5)p.deliveredAt=0;if(s===6&&!p.paidAt)p.paidAt=Date.now();if(s<6)p.paidAt=0;
- if(s===5)setTimeout(()=>toast('ডেলিভার্ড! আপসেল মেসেজ পাঠাও আর সেলফ-রিভিউ লিখে রাখো।','রিভিউ লেখো',()=>openProj(p.id)),50)}
+ const msg=[];if(auto()){
+  if(from===0&&s>=1){const n=S.waiting.length;S.waiting=S.waiting.filter(w=>w.id!=='af-'+p.id);if(S.waiting.length<n)msg.push('ফুটেজের অপেক্ষা সরালাম')}
+  if(s>=2)(p.steps||[]).slice(0,2).forEach(x=>x.done=true);
+  if(s>=5)(p.steps||[]).forEach(x=>x.done=true);
+  if(s===3)msg.push(`রিভিশন রাউন্ড ${bn(p.revUsed)}`);
+  if(s===5&&!S.waiting.some(w=>w.id==='ap-'+p.id)){S.waiting.push({id:'ap-'+p.id,what:`পেমেন্ট: ${p.title} (${money(p.fee)})`,who:p.client,since:Date.now(),pid:p.id});msg.push('পেমেন্টের অপেক্ষায় রাখলাম')}
+  if(s===6){S.waiting=S.waiting.filter(w=>w.id!=='ap-'+p.id&&w.id!=='af-'+p.id);msg.push('অপেক্ষার লিস্ট থেকে সরালাম')}}
+ const act=s===5?['ডেলিভারি মেসেজ কপি',()=>copy(TPL.delivery[1](ctxOf(p)))]:s===3?['ফিডব্যাক যোগ করো',()=>openProj(p.id)]:[];
+ setTimeout(()=>toast(`${p.title} → ${STAGES[s]}${msg.length?' · '+msg.join(' · '):''}`,act[0],act[1]),40)}
 const projOpts=(sel,none='— কোনো প্রজেক্ট নয় —')=>`<option value="">${none}</option>`+S.projects.filter(p=>p.stage<6||p.id===sel).map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.title)} · ${esc(p.client)}</option>`).join('');
 const ctxOf=p=>({client:p?.client||'there',title:p?.title||'the project',date:enDate(p?.deadline),fee:Math.round(+p?.fee||0).toLocaleString('en-IN'),max:p?.revMax||2,rate:Math.round(+S.set.rate||0).toLocaleString('en-IN')});
 /* routine */
@@ -169,7 +207,7 @@ function overlap(s,b){const a0=ds(s)+hm2m(b.s)*6e4,a1=ds(s)+hm2m(b.e)*6e4;return
 function bState(s,b){const l=(S.rlog[s]||{})[b.id];if(l==='d')return'done';if(l==='s')return'skip';
  if(R(b.k)[2]){const len=hm2m(b.e)-hm2m(b.s);if(len>0&&overlap(s,b)>=len*.5)return'auto'}
  const td=dk();if(s===td){const n=nowM();if(n>=hm2m(b.s)&&n<hm2m(b.e))return'now';if(n<hm2m(b.s))return'next'}else if(s>td)return'next';return'miss'}
-function adherence(s){let done=0,due=0;const bl=blocksFor(s).filter(b=>b.k!=='brk');for(const b of bl){const st=bState(s,b);if(st==='next'||st==='now')continue;due++;if(st==='done'||st==='auto')done++}return{done,due,p:due?done/due:null,total:bl.length}}
+function adherence(s){if(S&&S.since&&s<S.since)return{done:0,due:0,p:null,total:0};let done=0,due=0;const bl=blocksFor(s).filter(b=>b.k!=='brk');for(const b of bl){const st=bState(s,b);if(st==='next'||st==='now')continue;due++;if(st==='done'||st==='auto')done++}return{done,due,p:due?done/due:null,total:bl.length}}
 /* course */
 const C=()=>S.course;
 const allLessons=()=>C().modules.flatMap(m=>m.lessons.map(l=>[l,m]));
@@ -206,6 +244,9 @@ function alerts(){const A=[],now=Date.now(),cap=+S.set.cap||5;
  for(const k of S.tasks)if(!k.done&&k.post>=3)A.push({l:'warn',t:`${bn(k.post)} বার পিছিয়েছ: ${k.text}`,d:'কোথায় আটকে আছ? কাজটা ছোট ছোট ধাপে ভেঙে ফেলো।',split:k.id});
  const inb=S.tasks.filter(k=>!k.done&&k.q==='inbox').length;if(inb>7)A.push({l:'info',t:`ইনবক্সে ${bn(inb)}টা কাজ জমেছে`,d:'৫ মিনিট নিয়ে সাজিয়ে ফেলো।',tab:'tasks'});
  if(!INCLAUDE&&S.sessions.length>5&&(!S.set.lastExport||dUntil(S.set.lastExport)<-7))A.push({l:'info',t:S.set.lastExport?`শেষ ব্যাকআপ ${bn(-dUntil(S.set.lastExport))} দিন আগে`:'এখনো কোনো ব্যাকআপ ফাইল নেওয়া হয়নি',d:'সব ডেটা শুধু এই ডিভাইসে আছে। সপ্তাহে একবার ব্যাকআপ ফাইল রেখে দাও, যেমন iCloud Drive-এ।',btn:['dlbk','ব্যাকআপ ফাইল নাও']});
+ const hr=new Date().getHours();for(const c of S.channels||[]){const tp=(S.posts||[]).filter(p=>p.ch===c.id&&p.date===dk());if(tp.some(p=>p.st<3)&&hr>=18)A.push({l:'warn',t:`আজকের পোস্ট এখনো হয়নি: ${c.n}`,d:`${bn(tp.filter(p=>p.st<3).length)}টা পোস্ট বাকি। ধারাবাহিকতা ধরে রাখতে আজই পোস্ট করো বা শিডিউল করো।`,tab:'content'});else if(c.per>=7&&!tp.length&&hr>=12)A.push({l:'info',t:`আজ ${c.n}-এ কোনো পোস্ট পরিকল্পনা নেই`,d:'দৈনিক চ্যানেল। একটা পোস্ট যোগ করো, বা পুরো মাসের সিরিজ একবারে বানিয়ে রাখো।',tab:'content'})}
+ const apErr=(S.posts||[]).filter(p=>/❌/.test(p.ap?.s||''));if(apErr.length)A.push({l:'warn',t:`${bn(apErr.length)}টা অটো-পোস্ট আটকে আছে`,d:'Facebook বা Instagram-এ যায়নি। কনটেন্ট পেজে কারণ দেখে “আবার চেষ্টা” চাপো।',tab:'content'});
+ const ap=(S.posts||[]).filter(p=>p.st===2&&dUntil(p.date)<=1).length;if(ap)A.push({l:'info',t:`${bn(ap)}টা পোস্ট অনুমোদনের অপেক্ষায়`,d:'আজ-কালের পোস্ট। দেখে অনুমোদন দাও যাতে সময়মতো যায়।',tab:'content'});
  const o={bad:0,warn:1,info:2};return A.sort((a,b)=>o[a.l]-o[b.l])}
 const tplFor=a=>a.k==='nudge'?TPL.nudge[1]({who:a.w.who||'there',what:a.w.what}):a.k?TPL[a.k][1](ctxOf(P(a.pid))):'';
 
@@ -264,7 +305,7 @@ function startFocus({sg,m,pid}){const t=S.timer;if(t.run||t.acc){toast('আগ�
  if(sg)t.sg=sg;if(m&&M[m])t.m=m;if(pid!==undefined)t.pid=pid;t.ph='work';t.run=true;t.st=Date.now();t.acc=0;t.over=false;beepInit();askWebNotif();if(inApp&&(!notifOn||!trayOn))askPerms();persist();go('focus');render()}
 function tfin(){const t=S.timer;
  if(t.ph==='work'){const sec=el(),min=Math.round(sec/60);
-  if(min>=1){S.sessions.push({t:Date.now()-sec*1000,m:min,p:t.pid,s:t.sg,k:t.m});t.n++;if(todaySes().length>=2)hSet('h1',true);if(isCourse(t.sg))hSet('h4',true)}
+  if(min>=1){S.sessions.push({t:Date.now()-sec*1000,m:min,p:t.pid,s:t.sg,k:t.m,a:t.area||P(t.pid)?.area||(isCourse(t.sg)?'a-course':'')});t.n++;if(todaySes().length>=2)hSet('h1',true);if(isCourse(t.sg))hSet('h4',true)}
   if(t.m==='box'||min<1){treset();if(min>=1)notify(`টাইমবক্স শেষ, ${fm(min)} লগ হলো।`)}
   else{t.brk=t.m==='flow'?Math.max(5,Math.round(min/5)):0;Object.assign(t,{ph:'brk',acc:0,st:Date.now(),run:true,over:false});notify(`সেশন শেষ, ${fm(min)} লগ হলো। এবার বিরতি: উঠে দাঁড়াও, ২০ ফুট দূরে ২০ সেকেন্ড তাকাও।`)}}
  else{treset();notify('বিরতি শেষ। পরের সেশন শুরু করো।')}
@@ -338,8 +379,8 @@ function vToday(){
    <div class="fig" id="dayfig"><svg role="img" aria-label="আজকের টাইমলাইন: উপরে আসল ফোকাস সেশন, নিচে রুটিনের পরিকল্পনা"></svg></div>
   </section>
   <section class="t s4 r2">
-   <div class="th"><span>${ic('star',15)} আজকের টপ ৩</span><a href="#tasks">সব কাজ</a></div>
-   ${top.length?top.map(k=>taskRow(k,{compact:1})).join(''):empty('star','“কাজ” পেজে তারা চিহ্ন দিয়ে আজকের ৩টা কাজ বাছো। সবচেয়ে কঠিনটাকে ফ্রগ বানাও।')}
+   <div class="th"><span>${ic('star',15)} আজকের টপ ৩</span><button class="lk" data-a="autoplan">${ic('star',12)} অটো সাজাও</button></div>
+   ${top.length?top.map(k=>taskRow(k,{compact:1})).join(''):empty('star','“অটো সাজাও” চাপলে প্রজেক্টের ডেডলাইন দেখে আজকের ৩টা কাজ বেছে দেবো। নিজেও “কাজ” পেজে তারা দিয়ে বাছতে পারো।')}
    ${open3>3?`<div class="sm" style="color:var(--warn);margin-top:8px">৩টার বেশি বেছেছ। কিছু কালকের জন্য রাখো।</div>`:''}
    <form class="inline" data-form="cap" style="margin-top:16px"><input name="t" placeholder="মাথায় যা আসে লিখে রাখো…" aria-label="নতুন কাজ" autocomplete="off"><button class="btn ink">যোগ</button></form><div class="sm mut" style="margin-top:8px">ইনবক্সে যাবে। ২ মিনিটের কাজ হলে এখনই সেরে ফেলো।</div>
   </section>
@@ -359,7 +400,12 @@ function vToday(){
    <div class="kv"><span>${ev?esc(EVK[ev.k]||'ইভেন্ট'):'সামনের ক্লাস'}</span><b>${ev?bnDay(ev.date)+(ev.time?' · '+t12(ev.time):''):'—'}</b></div>
    <div class="kv"><span>খোলা প্রশ্ন</span><b>${bn(oq)}টা</b></div>
   </section>
-  <section class="t s12">
+  <section class="t s4">
+   <div class="th"><span>${ic('send',15)} আজকের কনটেন্ট</span><a href="#content">ক্যালেন্ডার</a></div>
+   ${S.channels.length?S.channels.map(c=>{const ps=S.posts.filter(p=>p.ch===c.id&&p.date===dk());return`<div class="kv"><span>${esc(c.n)}</span>${ps.length?`<span class="acts" style="gap:4px">${ps.map(p=>`<span class="chip" style="color:${PST[p.st][1]}">${PST[p.st][0]}</span>`).join('')}</span>`:`<b class="mut" style="font-weight:500">${c.per>=7?'আজ পোস্ট নেই':'—'}</b>`}</div>`}).join(''):empty('send','“কনটেন্ট” পেজে তোমার পেজ আর চ্যানেল যোগ করো।')}
+   <button class="btn sm" data-a="postnew" style="margin-top:12px;width:100%">${ic('plus',14)} পোস্ট যোগ করো</button>
+  </section>
+  <section class="t s8">
    <div class="th"><span>${ic('bell',15)} আগাম সতর্কতা</span><span class="chip${bad?' acc':''}">${AL.length?bn(AL.length)+'টা':'সব ঠিক'}</span></div>
    ${AL.length?`<div class="alg">${AL.slice(0,alAll?99:6).map(alertHTML).join('')}</div>${AL.length>6?`<button class="btn sm gh" data-a="alall" style="margin-top:8px">${alAll?'কম দেখাও':`আরও ${bn(AL.length-6)}টা দেখো`}</button>`:''}`:empty('ok','কোনো ঝুঁকি নেই। সব ঠিকঠাক চলছে!')}
   </section>
@@ -388,15 +434,16 @@ function vRoutine(){const td=dk(),bl=blocksFor(td),ad=adherence(td),typ=dayType(
  const R0=52,Cc=2*Math.PI*R0,p=ad.p||0;
  return`<div class="pg-h"><div><div class="eyebrow">${bnDay(td)} · ${typ==='free'?'ছুটির দিনের রুটিন':'কাজের দিনের রুটিন'}</div><h1>রুটিন</h1><div class="sub">টাইম ব্লকিং: প্রতিটা কাজের নির্দিষ্ট সময়। ফোকাস টাইমার চালালে ব্লকগুলো নিজে থেকেই “হয়েছে” হয়ে যায়।</div></div>
  <div class="acts"><button class="btn" data-a="rtype">${typ==='free'?'আজ কাজের রুটিন চালাও':'আজ ছুটির রুটিন চালাও'}</button><button class="btn ink" data-a="redit">${ic('edit',16)} রুটিন এডিট</button></div></div>
- <div class="cols"><section class="card"><div class="ch"><h2><span class=\"hi\">${ic('routine',16)}</span>আজকের সময়সূচি</h2><span class="sm mut">${bn(bl.length)}টা ব্লক</span></div><div class="sched">${bl.length?bl.map(b=>{const st=bState(td,b),r=R(b.k),len=hm2m(b.e)-hm2m(b.s),n=nowM(),fp=st==='now'?(n-hm2m(b.s))/len:0;
+ <div class="kpis">${kpi('আজ মানা',ad.p==null?'—':bn(pct(p))+'%',`${bn(ad.done)}/${bn(ad.due)} ব্লক এখন পর্যন্ত`,p,'var(--acc)','chart')}${kpi('মোট ব্লক',bn(ad.total)+'টা',`বাকি ${bn(ad.total-ad.due)}টা সামনে`,ad.total?ad.due/ad.total:0,'var(--clip)','routine')}${kpi('টানা ভালো দিন',bn(streak)+' দিন','৮০% বা বেশি রুটিন মানা',Math.min(1,streak/7),'var(--warn)','flame')}${kpi('আজকের ফোকাস',fm(sum(todaySes(),x=>x.m)),`লক্ষ্য ${bn(S.set.cap)} ঘণ্টা`,sum(todaySes(),x=>x.m)/((+S.set.cap||5)*60),'var(--ok)','timer')}</div>
+ <div class="cols"><section class="card"><div class="ch"><h2><span class="hi">${ic('routine',16)}</span>আজকের সময়সূচি</h2><span class="sm mut">${bn(bl.length)}টা ব্লক</span></div><div class="sched">${bl.length?bl.map(b=>{const st=bState(td,b),r=R(b.k),len=hm2m(b.e)-hm2m(b.s),n=nowM(),fp=st==='now'?(n-hm2m(b.s))/len:0;
    const lbl={done:'হয়েছে',auto:'হয়েছে (টাইমার)',skip:'বাদ',miss:'মিস',now:'এখন চলছে',next:''}[st];
    return`<div class="sb ${st}" style="--bc:${r[1]}"><div class="sb-t"><b>${t12(b.s)}</b><span>${part(b.s)}</span></div><i class="sb-d"></i><div class="sb-b"><b>${esc(b.t)}</b><div class="sm mut">${t12(b.s)}–${t12(b.e)} · ${fm(len)} · <span style="color:${r[1]}">${r[0]}</span>${lbl?` · ${lbl}`:''}</div>${st==='now'?`<div class="bar" style="--kc:var(--acc)"><i style="width:${pct(fp)}%"></i></div>`:''}</div>
-   <div class="sb-a">${r[2]&&!['done','auto'].includes(st)&&st!=='skip'?`<button class="btn sm${st==='now'?' pri':''}" data-a="rstart" data-id="${b.id}">${ic('play',12)} শুরু</button>`:''}<button class="ib${st==='done'||st==='auto'?' ok':''}" data-a="rmark" data-v="d" data-id="${b.id}" title="হয়েছে" aria-label="হয়েছে">${ic('ok')}</button><button class="ib" data-a="rmark" data-v="s" data-id="${b.id}" title="বাদ দাও" aria-label="বাদ দাও">${ic('skip',16)}</button></div></div>`}).join(''):empty('routine','আজকের জন্য কোনো ব্লক নেই। “রুটিন এডিট” থেকে যোগ করো।')}</div></section>
- <div class="col"><section class="card"><div class="ch"><h2><span class=\"hi\">${ic('chart',16)}</span>আজ কতটা মানলে</h2></div><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+   <div class="sb-a">${r[2]&&!['done','auto'].includes(st)&&st!=='skip'?`<button class="btn sm${st==='now'?' pri':''}" data-a="rstart" data-id="${b.id}">${ic('play',12)} শুরু</button>`:''}<button class="ib${st==='done'||st==='auto'?' ok':''}" data-a="rmark" data-v="d" data-id="${b.id}" title="হয়েছে" aria-label="হয়েছে">${ic('ok')}</button><button class="ib" data-a="rmark" data-v="s" data-id="${b.id}" title="বাদ দাও" aria-label="বাদ দাও">${ic('skip',16)}</button>${(st==='skip'||st==='miss')&&b.k!=='brk'?`<select class="rsel" data-f="rreason" data-id="${b.id}" aria-label="কেন হলো না"><option value="">কেন হলো না?</option>${Object.entries(REASONS).map(([k,v])=>`<option value="${k}"${(S.rreason[td]||{})[b.id]===k?' selected':''}>${v}</option>`).join('')}</select>`:''}</div></div>`}).join(''):empty('routine','আজকের জন্য কোনো ব্লক নেই। “রুটিন এডিট” থেকে যোগ করো।')}</div></section>
+ <div class="col"><section class="card"><div class="ch"><h2><span class="hi">${ic('chart',16)}</span>শেষ ৭ দিন</h2></div><div hidden>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R0}" fill="none" stroke="var(--pn)" stroke-width="12"/><circle cx="60" cy="60" r="${R0}" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc*(1-p)}"/></svg><b>${ad.p==null?'—':bn(pct(p))+'%'}</b></div>
   <div><div><b>${bn(ad.done)}</b> <span class="mut">/ ${bn(ad.due)} ব্লক হয়েছে</span></div><div class="sm mut">বাকি ${bn(ad.total-ad.due)}টা ব্লক সামনে</div><div class="chip warn" style="margin-top:8px">${ic('flame',14)} ${bn(streak)} দিন টানা ৮০%+</div></div></div>
   <div class="vb" aria-label="শেষ ৭ দিনের রুটিন মানা">${days.map((d,i)=>`<div><span>${hist[i].p==null?'':bn(pct(hist[i].p))}</span><i style="height:${pct(hist[i].p)}%;background:${(hist[i].p||0)>=.8?'var(--ok)':'var(--acc)'}"></i><span>${pd(d).toLocaleDateString('bn-BD',{weekday:'short'})}</span></div>`).join('')}</div></section>
- <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('star',16)}</span>ভালো রুটিনের নিয়ম</h2></div><ul class="tips"><li>সবচেয়ে কঠিন এডিট দিনের সবচেয়ে ফ্রেশ সময়ে রাখো, মেসেজ নয়।</li><li>মেসেজ আর ইমেইল দিনে দুই বার ব্যাচে দেখো। বাকি সময় নোটিফিকেশন বন্ধ।</li><li>কোর্সের সময় প্রতিদিন একই রাখো। অভ্যাস হয়ে গেলে ইচ্ছাশক্তি লাগে না।</li><li>প্রতিটা দুই ঘণ্টার ব্লকের পর উঠে হাঁটো আর চোখকে বিশ্রাম দাও।</li><li>একটা ব্লক মিস হলে পুরো দিন বাদ দিও না, পরের ব্লক থেকে আবার শুরু করো।</li></ul></section></div></div>`}
+ <section class="card"><div class="ch"><h2><span class="hi">${ic('star',16)}</span>ভালো রুটিনের নিয়ম</h2></div><ul class="tips"><li>সবচেয়ে কঠিন এডিট দিনের সবচেয়ে ফ্রেশ সময়ে রাখো, মেসেজ নয়।</li><li>মেসেজ আর ইমেইল দিনে দুই বার ব্যাচে দেখো। বাকি সময় নোটিফিকেশন বন্ধ।</li><li>কোর্সের সময় প্রতিদিন একই রাখো। অভ্যাস হয়ে গেলে ইচ্ছাশক্তি লাগে না।</li><li>প্রতিটা দুই ঘণ্টার ব্লকের পর উঠে হাঁটো আর চোখকে বিশ্রাম দাও।</li><li>একটা ব্লক মিস হলে পুরো দিন বাদ দিও না, পরের ব্লক থেকে আবার শুরু করো।</li></ul></section></div></div>`}
 
 function vFocus(){const t=S.timer,m=M[t.m]||M.pomo,run=t.run||t.acc,rec=W(t.sg)[2];
  const ses=todaySes().slice().reverse(),grp=g=>Object.entries(WORK).filter(([,v])=>v[3]===g).map(([k,v])=>`<option value="${k}"${k===t.sg?' selected':''}>${v[0]}</option>`).join('');
@@ -405,34 +452,52 @@ function vFocus(){const t=S.timer,m=M[t.m]||M.pomo,run=t.run||t.acc,rec=W(t.sg)[
   <div class="acts"><span class="chip${t.ph==='brk'?' frog':' blue'}">${t.ph==='brk'?'বিরতি':'কাজ'}</span><span class="chip">${m.n}</span>${t.m==='pomo'?`<span class="sm mut">সাইকেল ${bn(t.n%4)}/৪</span>`:''}</div>
   <div class="tc" id="tc">00:00</div>
   <div class="track" id="f-track"><div class="fill" id="f-fill"></div><div class="ph" id="f-ph"></div></div>
-  <div class="fgrid" style="margin-top:18px"><label class="f">প্রজেক্ট<select data-f="tpid">${projOpts(t.pid)}</select></label><label class="f">কী করছ<select data-f="tsg"><optgroup label="এডিটিং">${grp('w')}</optgroup><optgroup label="Skills to Bills কোর্স">${grp('c')}</optgroup><optgroup label="অন্যান্য">${grp('o')}</optgroup></select></label>
+  <div class="fgrid" style="margin-top:18px"><label class="f">প্রজেক্ট<select data-f="tpid">${projOpts(t.pid)}</select></label><label class="f">কী করছ<select data-f="tsg"><optgroup label="এডিটিং">${grp('w')}</optgroup><optgroup label="Skills to Bills কোর্স">${grp('c')}</optgroup><optgroup label="অন্যান্য">${grp('o')}</optgroup></select></label><label class="f">কাজের ক্ষেত্র<select data-f="tarea"><option value="">প্রজেক্ট অনুযায়ী নিজে থেকে</option>${S.areas.map(a=>`<option value="${a.id}"${a.id===t.area?' selected':''}>${esc(a.n)}</option>`).join('')}</select></label>
   ${t.m==='box'?`<label class="f">টাইমবক্স (মিনিট)<input type="number" min="5" max="240" step="5" data-f="tbox" value="${t.box}"></label>`:''}</div>
   <div class="sm mut" style="margin-top:10px">${rec&&rec!==t.m?`এই কাজের জন্য পরামর্শ: <b>${M[rec].n}</b>${run?'':` · <button class="btn sm gh" data-a="tmeth" data-m="${rec}">এটা নাও</button>`}`:'এই কাজের জন্য সঠিক মেথড বেছেছ।'}</div>
   <div class="fbtns"><button class="btn ${t.run?'ink':'pri'}" data-a="tgo">${ic(t.run?'pause':'play',16)} ${t.run?'থামাও':(t.acc?'চালিয়ে যাও':(t.ph==='brk'?'বিরতি শুরু':'শুরু করো'))}</button><button class="btn" data-a="tfin">${ic('ok',16)} ${t.ph==='brk'?'বিরতি শেষ':'সেশন শেষ'}</button><button class="btn gh" data-a="treset">রিসেট</button></div>
   <label class="chk" style="margin-top:12px"><input type="checkbox" data-f="soft" ${S.set.soft?'checked':''}> সফট ব্রেক: সময় শেষ হলে কাট থামবে না, শুধু জানাবে</label>
   <div class="sm mut">শর্টকাট: <kbd>Space</kbd> শুরু/থামাও</div></div>
- <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('timer',16)}</span>মেথড</h2>${run?'<span class="sm mut">চলার সময় বদলানো যাবে না</span>':''}</div>${Object.entries(M).map(([k,v])=>`<button class="mc" data-a="tmeth" data-m="${k}" aria-pressed="${k===t.m}"${run?' disabled':''}><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</section></div>
+ <section class="card"><div class="ch"><h2><span class="hi">${ic('timer',16)}</span>মেথড</h2>${run?'<span class="sm mut">চলার সময় বদলানো যাবে না</span>':''}</div>${Object.entries(M).map(([k,v])=>`<button class="mc" data-a="tmeth" data-m="${k}" aria-pressed="${k===t.m}"${run?' disabled':''}><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</section></div>
  <div class="cols eq mt"><section class="card"><div class="ch"><h2>কোন কাজে কোন মেথড</h2></div><div class="scroll"><table class="stack"><thead><tr><th>কাজ</th><th>মেথড</th><th>কেন</th></tr></thead><tbody>
   <tr><td>কাটিং / স্টোরি</td><td>ফ্লোটাইম বা ডিপ ওয়ার্ক</td><td>গল্পের ফ্লো ভাঙা চলবে না</td></tr><tr><td>কালার, সাউন্ড</td><td>৫০ / ১০</td><td>চোখ-কান বিশ্রাম পেলে বিচার ঠিক থাকে</td></tr><tr><td>রিভিশন</td><td>পোমোডোরো</td><td>নোট ধরে ছোট ছোট কাজ</td></tr><tr><td>কোর্সের ক্লাস</td><td>৫০ / ১০</td><td>৫০ মিনিট শেখো, বিরতিতে মনে মনে ঝালাই করো</td></tr><tr><td>মেসেজ, আউটরিচ</td><td>পোমোডোরো + ব্যাচিং</td><td>খুচরা কাজ একসাথে, দিনে ১-২ বার</td></tr><tr><td>রাফ কাট, থাম্বনেইল</td><td>টাইমবক্স</td><td>“আরেকটু ঠিক করি” ফাঁদ এড়াতে</td></tr></tbody></table></div></section>
  <section class="card"><div class="ch"><h2>আজকের সেশন</h2><span class="sm mut">মোট ${fm(sum(ses,x=>x.m))}</span></div>${ses.length?ses.map(x=>{const w=W(x.s),p=P(x.p),d=new Date(x.t);return`<div class="row"><span class="dot" style="background:${w[1]}"></span><div class="tx">${esc(w[0])}${p?' · '+esc(p.title):''}<div class="sm mut">${bn(d.getHours()%12||12)}:${bn(pad(d.getMinutes()))} · ${esc(M[x.k]?.n||'')}</div></div><b class="nw">${fm(x.m)}</b><button class="ib" data-a="sdel" data-t="${x.t}" aria-label="সেশন মুছো" title="মুছো">${ic('trash',15)}</button></div>`}).join(''):empty('timer','আজ এখনো কোনো সেশন হয়নি। প্রথমটা শুরু করো!')}</section></div>`}
 
-let pq='';
-function vProjects(){const wip=S.projects.filter(p=>p.stage>=2&&p.stage<=4).length,lim=+S.set.wip||3;
- return`<div class="pg-h"><div><h1>প্রজেক্ট</h1><div class="sub">কার্ড টেনে অন্য কলামে রাখো, বা ← → চাপো। চলমান (রাফ কাট থেকে ফাইনাল): <b style="color:${wip>lim?'var(--warn)':'inherit'}">${bn(wip)}/${bn(lim)}</b></div></div>
- <div class="acts"><input id="psearch" placeholder="প্রজেক্ট বা ক্লায়েন্ট খোঁজো" value="${esc(pq)}" style="width:230px" aria-label="প্রজেক্ট খোঁজো"><button class="btn pri" data-a="pnew">${ic('plus',16)} নতুন প্রজেক্ট</button></div></div>
- <div class="kb">${STAGES.map((st,i)=>{const ps=S.projects.filter(p=>p.stage===i).sort((a,b)=>(a.deadline||'9').localeCompare(b.deadline||'9'));
-  return`<div class="kcol${i>=2&&i<=4&&wip>lim?' wip':''}" data-drop="s:${i}" style="--sc:${SC[i]}"><h3><span><i></i>${st}</span><span>${bn(ps.length)}${ps.length?' · '+money(sum(ps,p=>p.fee)):''}</span></h3>${ps.map(p=>{const tr=tracked(p.id)/60,pc=p.est?Math.min(100,tr/p.est*100):0,dl=p.deadline?dUntil(p.deadline):null;
-   const dc=dl===null?'':dl<=1?'bad':dl<=3?'warn':'ok',dt=dl===null?'':dl<0?`${bn(-dl)} দিন দেরি`:dl===0?'আজই ডেডলাইন':dl===1?'কাল ডেডলাইন':`${bn(dl)} দিন বাকি · ${bnDate(p.deadline)}`;
-   return`<article class="pc${dl!==null&&dl<0&&p.stage<5?' late':''}" draggable="true" data-drag="p:${p.id}" data-q="${esc((p.title+' '+p.client).toLowerCase())}"><div class="pc-h"><b>${esc(p.title)}</b><button class="ib" data-a="pedit" data-id="${p.id}" aria-label="এডিট">${ic('edit',16)}</button></div><div class="sm mut">${esc(p.client)} · ${esc(p.platform)}</div>
-   ${p.stage<5&&dt?`<div class="dl ${dc}">${dt}</div>`:''}<div class="hb"><i class="${tr>p.est?'over':''}" style="width:${pc}%"></i></div><div class="sm mut">${bn(tr.toFixed(1))}/${bn(+p.est||0)} ঘণ্টা · রিভিশন ${bn(p.revUsed||0)}/${bn(p.revMax||0)}</div>
+let pq='',pTab='act';
+function boardHTML(){const wip=S.projects.filter(p=>p.stage>=2&&p.stage<=4).length,lim=+S.set.wip||3;
+ return`<div class="kb">${STAGES.map((st,i)=>{const ps=S.projects.filter(p=>p.stage===i).sort((a,b)=>(a.deadline||'9').localeCompare(b.deadline||'9'));
+  return`<div class="kcol${i>=2&&i<=4&&wip>lim?' wip':''}" data-drop="s:${i}" style="--sc:${SC[i]}"><h3><span><i></i>${st}</span><span>${bn(ps.length)}${ps.length?' · '+money(sum(ps,p=>p.fee)):''}</span></h3>${ps.map(p=>{const dl=p.deadline?dUntil(p.deadline):null,stp=p.steps||[],sd=stp.filter(x=>x.done).length;
+   const dc=dl===null?'':dl<=1?'bad':dl<=3?'warn':'ok',dt=dl===null?'':dl<0?`${bn(-dl)} দিন দেরি`:dl===0?'আজই ডেডলাইন':dl===1?'কাল ডেডলাইন':`${bn(dl)} দিন বাকি`;
+   return`<article class="pc${dl!==null&&dl<0&&p.stage<5?' late':''}" draggable="true" data-drag="p:${p.id}" data-q="${esc((p.title+' '+p.client).toLowerCase())}"><div class="pc-h"><b>${esc(p.title)}</b><button class="ib" data-a="pedit" data-id="${p.id}" aria-label="খোলো">${ic('edit',16)}</button></div><div class="sm mut">${esc(p.client)} · ${esc(p.platform)}</div>
+   ${p.stage<5&&dt?`<div class="dl ${dc}">${dt}</div>`:''}${stp.length?`<div class="hb"><i style="width:${sd/stp.length*100}%;background:var(--ok)"></i></div><div class="sm mut">${bn(sd)}/${bn(stp.length)} ধাপ</div>`:''}
    <div class="pc-f"><button class="ib" data-a="pmove" data-id="${p.id}" data-d="-1" aria-label="আগের ধাপ"${i===0?' disabled':''}>${ic('arrowl')}</button><span>${money(p.fee)}</span><button class="ib" data-a="pmove" data-id="${p.id}" data-d="1" aria-label="পরের ধাপ"${i===6?' disabled':''}>${ic('arrowr')}</button></div></article>`}).join('')||`<div class="empty" style="padding:14px 4px">এখানে টেনে আনো</div>`}</div>`}).join('')}</div>`}
+function prow(p){const dl=p.deadline?dUntil(p.deadline):null,st=p.steps||[],sd=st.filter(x=>x.done).length,fb=(p.fb||[]).filter(f=>!f.done).length;
+ const dc=dl===null||p.stage>=5?'':dl<=1?'bad':dl<=3?'warn':'ok',dt=dl===null?'—':p.stage>=5?bnDate(p.deadline):dl<0?`${bn(-dl)} দিন দেরি`:dl===0?'আজ':dl===1?'কাল':`${bn(dl)} দিন বাকি`;
+ return`<div class="prow" data-q="${esc((p.title+' '+p.client).toLowerCase())}"><button class="pt" data-a="pedit" data-id="${p.id}"><i style="background:${SC[p.stage]}"></i><span><b>${esc(p.title)}</b><small>${esc(p.client||'—')} · ${esc(p.platform)}${fb?` · <em>${bn(fb)}টা ফিডব্যাক বাকি</em>`:''}</small></span></button>
+ <select data-f="pstage" data-id="${p.id}" aria-label="ধাপ বদলাও" class="pst">${STAGES.map((x,i)=>`<option value="${i}"${i===p.stage?' selected':''}>${x}</option>`).join('')}</select>
+ <span><span class="dl ${dc}" style="margin:0">${dt}</span></span>
+ <span class="pp">${st.length?`<span class="bar" style="--kc:var(--ok);margin:0"><i style="width:${sd/st.length*100}%"></i></span><small>${bn(sd)}/${bn(st.length)} ধাপ</small>`:`<small class="mut">${bn((tracked(p.id)/60).toFixed(1))} ঘণ্টা কাজ</small>`}</span>
+ <b class="pf">${money(p.fee)}</b>
+ <span class="ra">${p.stage<5?`<button class="ib" data-a="pfocus" data-id="${p.id}" title="এই প্রজেক্টে ফোকাস শুরু" aria-label="ফোকাস">${ic('play',14)}</button>`:''}<button class="ib" data-a="pedit" data-id="${p.id}" title="খোলো" aria-label="খোলো">${ic('arrowr',16)}</button></span></div>`}
+function vProjects(){const lim=+S.set.wip||3,act=S.projects.filter(p=>p.stage<=4),wip=S.projects.filter(p=>p.stage>=2&&p.stage<=4).length,due=S.projects.filter(p=>p.stage===5),view=S.set.pview||'list';
+ const m0=(()=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return d.getTime()})(),mInc=sum(S.projects.filter(p=>p.paidAt>=m0),p=>p.fee),near=act.filter(p=>p.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline))[0],nd=near?dUntil(near.deadline):0;
+ const head=`<div class="pg-h"><div><h1>প্রজেক্ট</h1><div class="sub">সব ক্লায়েন্টের কাজ এক জায়গায়। ধাপ বদলালে চেকলিস্ট, অপেক্ষার লিস্ট আর ফলো-আপ নিজে থেকে আপডেট হয়।</div></div>
+ <div class="acts"><div class="seg" role="group" aria-label="দেখার ধরন"><button data-a="pview" data-v="list" aria-pressed="${view==='list'}">লিস্ট</button><button data-a="pview" data-v="board" aria-pressed="${view==='board'}">বোর্ড</button></div><button class="btn pri" data-a="pnew">${ic('plus',16)} নতুন প্রজেক্ট</button></div></div>
+ <div class="kpis">${kpi('চলমান প্রজেক্ট',bn(act.length),`এডিট চলছে ${bn(wip)}টা · লিমিট ${bn(lim)}`,Math.min(1,wip/lim),wip>lim?'var(--warn)':'var(--clip)','kanban')}${kpi('কাছের ডেডলাইন',near?(nd<0?`${bn(-nd)} দিন দেরি`:nd===0?'আজ':`${bn(nd)} দিন`):'—',near?esc(near.title):'কোনো ডেডলাইন নেই',near?Math.max(.05,1-nd/14):0,'var(--acc)','clock')}${kpi('বাকি পেমেন্ট',money(sum(due,p=>p.fee)),`${bn(due.length)}টা ডেলিভার্ড প্রজেক্ট`,due.length?1:0,'var(--warn)','money')}${kpi('এই মাসে আয়',money(mInc),'পেমেন্ট পাওয়া প্রজেক্ট থেকে',C().inc?mInc/C().inc:0,'var(--ok)','chart')}</div>`;
+ if(view==='board')return head+boardHTML();
+ const tabs={act:['চলমান',p=>p.stage<=4],pay:['পেমেন্ট বাকি',p=>p.stage===5],done:['শেষ',p=>p.stage===6],all:['সব',()=>true]};
+ const list=S.projects.filter(tabs[pTab][1]).sort((a,b)=>((a.stage===6)-(b.stage===6))||(a.deadline||'9999').localeCompare(b.deadline||'9999'));
+ return head+`<section class="card"><div class="ch"><div class="seg" role="tablist">${Object.entries(tabs).map(([k,[n,f]])=>`<button role="tab" data-a="ptab" data-v="${k}" aria-pressed="${k===pTab}">${n} <span class="mut">${bn(S.projects.filter(f).length)}</span></button>`).join('')}</div><input id="psearch" placeholder="প্রজেক্ট বা ক্লায়েন্ট খোঁজো" value="${esc(pq)}" style="max-width:280px" aria-label="প্রজেক্ট খোঁজো"></div>
+ ${list.length?`<div class="plist"><div class="ph-row"><span>প্রজেক্ট</span><span>ধাপ</span><span>ডেডলাইন</span><span>অগ্রগতি</span><span>ফি</span><span></span></div>${list.map(prow).join('')}</div>`:empty('kanban',pTab==='act'?'কোনো চলমান প্রজেক্ট নেই। “নতুন প্রজেক্ট” চেপে শুরু করো, ধাপের চেকলিস্ট নিজে থেকে তৈরি হবে।':'এখানে এখনো কিছু নেই।')}</section>`}
 
 function vTasks(){const open=S.tasks.filter(k=>!k.done||k.doneAt>t0d()),inbox=open.filter(k=>k.q==='inbox'),now=Date.now();
- return`<div class="pg-h"><div><h1>কাজ</h1><div class="sub">মাথায় যা আসে আগে ইনবক্সে রাখো, পরে ম্যাট্রিক্সে সাজাও। দিনে ১টা বড়, ৩টা মাঝারি, ৫টা ছোট কাজের বেশি নয় (১-৩-৫ রুল)।</div></div></div>
- <div class="cols eq"><section class="card"><div class="ch"><h2><span class=\"hi\">${ic('inbox',16)}</span>ইনবক্স</h2><span class="chip">${bn(inbox.length)}টা</span></div>
+ const dn=S.tasks.filter(k=>k.done&&k.doneAt>=t0d()).length,stuck=S.tasks.filter(k=>!k.done&&k.post>=3).length,topn=S.tasks.filter(k=>k.top&&!k.done).length;
+ return`<div class="pg-h"><div><h1>কাজ</h1><div class="sub">মাথায় যা আসে আগে ইনবক্সে রাখো, পরে ম্যাট্রিক্সে সাজাও। দিনে ১টা বড়, ৩টা মাঝারি, ৫টা ছোট কাজ (১-৩-৫ রুল)।</div></div><div class="acts"><button class="btn" data-a="autoplan">${ic('star',16)} আজকের টপ ৩ অটো সাজাও</button></div></div>
+ <div class="kpis">${kpi('ইনবক্সে',bn(inbox.length)+'টা','সাজানো বাকি',Math.min(1,inbox.length/8),'var(--clip)','inbox')}${kpi('আজ শেষ',bn(dn)+'টা','চমৎকার, চালিয়ে যাও',Math.min(1,dn/5),'var(--ok)','ok')}${kpi('অপেক্ষায়',bn(S.waiting.length)+'টা','অন্যের উত্তরের অপেক্ষা',Math.min(1,S.waiting.length/5),'var(--warn)','clock')}${kpi('আজকের টপ ৩',bn(topn)+'টা বাকি',stuck?`${bn(stuck)}টা কাজ বারবার পিছাচ্ছে`:'কিছুই আটকে নেই',topn/3,'var(--acc)','target')}</div>
+ <div class="cols eq"><section class="card"><div class="ch"><h2><span class="hi">${ic('inbox',16)}</span>ইনবক্স</h2><span class="chip">${bn(inbox.length)}টা</span></div>
   <form class="inline" data-form="cap" style="margin-bottom:6px"><input name="t" placeholder="নতুন কাজ লেখো, Enter চাপো" aria-label="নতুন কাজ" autocomplete="off"><button class="btn ink">যোগ</button></form>
   ${inbox.length?inbox.map(k=>`<div class="row" draggable="true" data-drag="t:${k.id}"><div class="tx">${esc(k.text)}</div><div class="ra" style="flex-wrap:wrap;gap:4px"><button class="btn sm" data-a="t2" data-id="${k.id}">${ic('ok',14)} ২ মিনিটে শেষ</button>${Object.keys(QN).map(q=>`<button class="btn sm gh" data-a="tq" data-q="${q}" data-id="${k.id}">${QN[q][0].split(' ')[0]}</button>`).join('')}<button class="ib" data-a="tdel" data-id="${k.id}" aria-label="মুছো">${ic('trash',16)}</button></div></div>`).join(''):empty('inbox','ইনবক্স ফাঁকা। মাথাও হালকা।')}</section>
- <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('clock',16)}</span>অপেক্ষায় আছি</h2><span class="sm mut">ফুটেজ, অ্যাপ্রুভাল, পেমেন্ট</span></div>
+ <section class="card"><div class="ch"><h2><span class="hi">${ic('clock',16)}</span>অপেক্ষায় আছি</h2><span class="sm mut">ফুটেজ, অ্যাপ্রুভাল, পেমেন্ট</span></div>
   <form class="inline" data-form="wait" style="margin-bottom:6px;flex-wrap:wrap"><input name="what" placeholder="কী আসার কথা" aria-label="কী" style="flex:2 1 160px"><input name="who" placeholder="কার কাছ থেকে" aria-label="কার কাছ থেকে" style="flex:1 1 120px"><button class="btn ink">যোগ</button></form>
   ${S.waiting.length?S.waiting.map(w=>{const d=Math.floor((now-w.since)/DAY);return`<div class="row"><div class="tx">${esc(w.what)}<div class="sm mut">${esc(w.who||'')} · ${d?bn(d)+' দিন ধরে':'আজ থেকে'}</div></div><div class="ra"><button class="btn sm" data-a="wcopy" data-id="${w.id}">${ic('copy',14)} মনে করাও</button><button class="btn sm gh" data-a="wdone" data-id="${w.id}">এসেছে</button></div></div>`}).join(''):empty('clock','কারো কাছে কিছু আটকে নেই।')}</section></div>
  <div class="mx">${['do','plan','delegate','drop'].map(q=>{const l=open.filter(k=>k.q===q);return`<div class="q ${q}" data-drop="q:${q}"><h3>${QN[q][0]}<small>${QN[q][1]}</small></h3><div style="margin-top:8px">${l.length?l.map(k=>taskRow(k,{drag:1})).join(''):'<div class="empty" style="padding:12px">এখানে টেনে আনো</div>'}</div></div>`}).join('')}</div>`}
@@ -446,35 +511,35 @@ function vCourse(){const c=C(),day=Math.max(1,Math.floor((t0d()-cStart())/DAY)+1
  <div class="acts"><button class="btn pri" data-a="cstart" data-k="cwatch">${ic('play',14)} ক্লাস দেখা শুরু</button><button class="btn" data-a="cstart" data-k="cprac">${ic('play',14)} প্র্যাকটিস শুরু</button><button class="ib" data-a="settings" data-sec="course" title="কোর্স সেটিংস" aria-label="কোর্স সেটিংস">${ic('gear')}</button></div></div>
  <div class="kpis">${kpi('এই সপ্তাহে',fm(wmin),`লক্ষ্য ${bn(c.goal)} ঘণ্টা`,wmin/gmin,'#0ea5a4','timer')}${kpi('কোর্সে মোট সময়',fm(tot),`শুরু ${bnDate(c.start)} থেকে`,1,'var(--clip)','clock')}${kpi('লেসন অগ্রগতি',`${bn(done)}/${bn(ls.length)}`,`${bn(prac)}টা প্র্যাকটিস করা`,ls.length?done/ls.length:0,'var(--ok)','book')}${kpi('কোর্স স্ট্রিক',bn(st)+' দিন','প্রতিদিন অন্তত একটা সেশন',Math.min(1,st/7),'var(--warn)','flame')}</div>
  <div class="cols"><div class="col">
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('chart',16)}</span>শেখা বনাম করা (এই সপ্তাহে)</h2><span class="chip ${ratio>=1?'frog':'warn'}">প্র্যাকটিস ${bn(ratio.toFixed(1))}× ক্লাস</span></div>
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('chart',16)}</span>শেখা বনাম করা (এই সপ্তাহে)</h2><span class="chip ${ratio>=1?'frog':'warn'}">প্র্যাকটিস ${bn(ratio.toFixed(1))}× ক্লাস</span></div>
    <div class="split">${['cwatch','cprac','cass','ccom'].map(k=>wk[k]?`<i style="width:${wk[k]/wt*100}%;background:${W(k)[1]}" title="${W(k)[0]}"></i>`:'').join('')}</div>
    <div class="acts sm">${['cwatch','cprac','cass','ccom'].map(k=>`<span><span class="dot" style="background:${W(k)[1]}"></span>${W(k)[0].replace('কোর্স: ','')} ${fm(wk[k]||0)}</span>`).join('')}</div>
    <p class="sm mut" style="margin:10px 0 0">${!watch&&!doing?'এই সপ্তাহে এখনো কোর্সের সেশন হয়নি। আজকের রুটিনের কোর্স ব্লক দিয়ে শুরু করো।':ratio<1?'শুধু দেখলে স্কিল হয় না। প্রতি ১ ঘণ্টা ক্লাসের পর অন্তত ১ ঘণ্টা নিজে করে দেখো।':'চমৎকার! যা শিখছ তা হাতে-কলমে করছ। এভাবেই স্কিল আয়ে বদলায়।'}</p></section>
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('book',16)}</span>মডিউল ও লেসন</h2><button class="btn sm" data-a="modadd">${ic('plus',14)} মডিউল</button></div>
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('book',16)}</span>মডিউল ও লেসন</h2><button class="btn sm" data-a="modadd">${ic('plus',14)} মডিউল</button></div>
    ${c.modules.length?c.modules.map(m=>{const d=m.lessons.filter(l=>l.st>=2).length;return`<details class="mod" ${m.open!==false?'open':''} data-mod="${m.id}"><summary><span style="flex:1">${esc(m.n)}</span><span class="sm mut">${bn(d)}/${bn(m.lessons.length)}</span><div class="bar" style="--kc:var(--ok)"><i style="width:${m.lessons.length?d/m.lessons.length*100:0}%"></i></div></summary><div class="in">
     ${m.lessons.map(l=>{const s=LST[l.st||0],due=l.rv&&l.ri<l.rv.length&&l.rv[l.ri]<=dk();return`<div class="lesson"><button class="lst" style="background:${s[1]}" data-a="lcycle" data-id="${l.id}" title="অবস্থা বদলাও">${s[0]}</button><button class="lt" data-a="lopen" data-id="${l.id}">${esc(l.n)} ${l.notes?`<span class="chip">নোট</span>`:''} ${l.act?`<span class="chip blue">অ্যাকশন</span>`:''} ${due?`<span class="chip acc">রিভিউ</span>`:''}</button><button class="ib" data-a="lopen" data-id="${l.id}" aria-label="খোলো">${ic('edit',16)}</button></div>`}).join('')||'<div class="sm mut" style="padding:8px 0">এখনো লেসন নেই।</div>'}
     <form class="inline" data-form="ladd" data-mod="${m.id}" style="margin-top:8px"><input name="n" placeholder="লেসনের নাম (একাধিক হলে প্রতি লাইনে একটা পেস্ট করো)" aria-label="নতুন লেসন" autocomplete="off"><button class="btn sm">যোগ</button></form>
     <div class="acts" style="margin-top:6px"><button class="btn sm gh" data-a="lbulk" data-id="${m.id}">অনেকগুলো একসাথে যোগ</button><button class="btn sm gh" data-a="modren" data-id="${m.id}">নাম বদলাও</button><button class="btn sm gh" data-a="moddel" data-id="${m.id}">মুছো</button></div></div></details>`}).join(''):empty('book','কোর্সের মডিউলগুলো যোগ করো। কোর্স পোর্টাল থেকে লেসনের নাম কপি করে একসাথে পেস্ট করা যায়।')}
    <div class="sm mut">লেসনের রঙিন বোতামে চাপ দিলে অবস্থা বদলায়: বাকি → দেখছি → দেখা শেষ → প্র্যাকটিস শেষ → কাজে লাগিয়েছি। “দেখা শেষ” হলে ১, ৭ আর ৩০ দিন পর রিভিউ করার কথা মনে করিয়ে দেবে।</div></section>
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('send',16)}</span>আউটরিচ: আজ</h2><span class="sm mut">লক্ষ্য দিনে ${bn(c.pitch)}টা পিচ</span></div>
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>আউটরিচ: আজ</h2><span class="sm mut">লক্ষ্য দিনে ${bn(c.pitch)}টা পিচ</span></div>
    <div class="cnt">${[['p','পিচ পাঠানো'],['r','রিপ্লাই এসেছে'],['w','ক্লায়েন্ট পেয়েছি']].map(([k,n])=>`<div><b>${bn(od[k]||0)}</b><span class="sm mut">${n}</span><div class="acts"><button class="ib" data-a="oinc" data-k="${k}" data-d="-1" aria-label="${n} কমাও">−</button><button class="btn sm" data-a="oinc" data-k="${k}" data-d="1" aria-label="${n} বাড়াও">${ic('plus',14)}</button></div></div>`).join('')}</div>
    <div class="sm mut" style="margin-top:10px">শেষ ৭ দিন: ${bn(wo.p)}টা পিচ · ${bn(wo.r)}টা রিপ্লাই (${wo.p?bn(Math.round(wo.r/wo.p*100)):'০'}%) · ${bn(wo.w)}টা ক্লায়েন্ট। পিচের টেমপ্লেট টুলস সেকশনে আছে।</div></section>
  </div><div class="col">
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('later',16)}</span>আজকের রিভিউ</h2><span class="chip${dr.length?' acc':''}">${bn(dr.length)}টা</span></div>${dr.length?dr.map(([l,m])=>`<div class="row"><div class="tx">${esc(l.n)}<div class="sm mut">${esc(m.n)} · ${['১ দিন','৭ দিন','৩০ দিন'][l.ri]||''} পরের রিভিউ</div></div><div class="ra"><button class="btn sm gh" data-a="lopen" data-id="${l.id}">নোট</button><button class="btn sm" data-a="lrev" data-id="${l.id}">${ic('ok',14)} করেছি</button></div></div>`).join(''):empty('ok','আজ রিভিউ করার কিছু নেই।')}</section>
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('clock',16)}</span>সামনে কী আছে</h2></div>${upEv().length?upEv().slice(0,6).map(e=>`<div class="row"><div class="tx">${esc(e.t)}<div class="sm mut">${esc(EVK[e.k]||'')} · ${bnDay(e.date)}${e.time?' · '+t12(e.time):''} · ${dUntil(e.date)===0?'আজ':dUntil(e.date)===1?'কাল':bn(dUntil(e.date))+' দিন পর'}</div></div><button class="ib" data-a="evdel" data-id="${e.id}" aria-label="মুছো">${ic('trash',15)}</button></div>`).join(''):empty('clock','লাইভ ক্লাস আর অ্যাসাইনমেন্টের তারিখ যোগ করো। আগের দিন মনে করিয়ে দেবে।')}
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('later',16)}</span>আজকের রিভিউ</h2><span class="chip${dr.length?' acc':''}">${bn(dr.length)}টা</span></div>${dr.length?dr.map(([l,m])=>`<div class="row"><div class="tx">${esc(l.n)}<div class="sm mut">${esc(m.n)} · ${['১ দিন','৭ দিন','৩০ দিন'][l.ri]||''} পরের রিভিউ</div></div><div class="ra"><button class="btn sm gh" data-a="lopen" data-id="${l.id}">নোট</button><button class="btn sm" data-a="lrev" data-id="${l.id}">${ic('ok',14)} করেছি</button></div></div>`).join(''):empty('ok','আজ রিভিউ করার কিছু নেই।')}</section>
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('clock',16)}</span>সামনে কী আছে</h2></div>${upEv().length?upEv().slice(0,6).map(e=>`<div class="row"><div class="tx">${esc(e.t)}<div class="sm mut">${esc(EVK[e.k]||'')} · ${bnDay(e.date)}${e.time?' · '+t12(e.time):''} · ${dUntil(e.date)===0?'আজ':dUntil(e.date)===1?'কাল':bn(dUntil(e.date))+' দিন পর'}</div></div><button class="ib" data-a="evdel" data-id="${e.id}" aria-label="মুছো">${ic('trash',15)}</button></div>`).join(''):empty('clock','লাইভ ক্লাস আর অ্যাসাইনমেন্টের তারিখ যোগ করো। আগের দিন মনে করিয়ে দেবে।')}
    <form data-form="ev" class="fgrid" style="margin-top:10px"><input name="t" placeholder="কী (যেমন: লাইভ ক্লাস)" aria-label="ইভেন্টের নাম" required style="grid-column:1/-1"><input type="date" name="date" value="${addD(dk(),1)}" aria-label="তারিখ" required><input type="time" name="time" value="21:00" aria-label="সময়"><select name="k" aria-label="ধরন">${Object.entries(EVK).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn sm">যোগ করো</button></form></section>
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('money',16)}</span>Skills → Bills</h2><span class="sm mut">কোর্স শুরুর পর থেকে</span></div>
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('money',16)}</span>Skills → Bills</h2><span class="sm mut">কোর্স শুরুর পর থেকে</span></div>
    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font:700 28px 'Anek Bangla'">${money(inc)}</b><span class="sm mut">লক্ষ্য ${money(c.inc)}</span></div><div class="bar" style="--kc:var(--ok)"><i style="width:${pct(c.inc?inc/c.inc:0)}%"></i></div>
    <div class="sm mut" style="margin:6px 0 10px">পেমেন্ট পাওয়া প্রজেক্ট নিজে থেকে যোগ হয়। অন্য আয় নিচে যোগ করো।</div>
    <form class="inline" data-form="earn"><input type="number" name="amt" min="1" placeholder="৳ পরিমাণ" aria-label="আয়ের পরিমাণ" style="flex:0 0 120px" required><input name="n" placeholder="কোথা থেকে" aria-label="আয়ের উৎস"><button class="btn sm">যোগ</button></form>
    <h3 style="margin:16px 0 4px">মাইলস্টোন</h3><div class="ladder">${c.miles.map((m,i)=>`<div class="mile${m.done?' on':''}"><button class="n" data-a="mile" data-id="${m.id}" aria-label="${esc(m.n)}: ${m.done?'হয়েছে':'বাকি'}">${m.done?ic('ok',14):bn(i+1)}</button><span class="tx">${esc(m.n)}</span></div>`).join('')}</div></section>
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('q',16)}</span>প্রশ্নের খাতা</h2><span class="sm mut">লাইভ ক্লাসে জিজ্ঞেস করবে</span></div>
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('q',16)}</span>প্রশ্নের খাতা</h2><span class="sm mut">লাইভ ক্লাসে জিজ্ঞেস করবে</span></div>
    <form class="inline" data-form="cq" style="margin-bottom:6px"><input name="q" placeholder="কোথায় আটকে আছ?" aria-label="নতুন প্রশ্ন" autocomplete="off"><button class="btn sm">যোগ</button></form>
    ${c.qs.length?c.qs.slice().sort((a,b)=>a.done-b.done).map(q=>`<div class="row${q.done?' done':''}"><input type="checkbox" data-f="qdone" data-id="${q.id}" ${q.done?'checked':''} aria-label="উত্তর পেয়েছি"><div class="tx"><span>${esc(q.q)}</span></div><button class="ib" data-a="qdel" data-id="${q.id}" aria-label="মুছো">${ic('trash',15)}</button></div>`).join(''):empty('q','প্রশ্ন জমিয়ে রাখো, ক্লাসে একসাথে জিজ্ঞেস করো।')}</section>
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('trophy',16)}</span>উইন জার্নাল</h2></div>
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('trophy',16)}</span>উইন জার্নাল</h2></div>
    <form class="inline" data-form="win" style="margin-bottom:6px"><input name="t" placeholder="আজকের ছোট বা বড় সাফল্য" aria-label="নতুন উইন" autocomplete="off"><button class="btn sm">যোগ</button></form>
    ${c.wins.length?c.wins.slice().reverse().slice(0,8).map(w=>`<div class="row"><div class="tx">${esc(w.t)}<div class="sm mut">${bnDate(dk(new Date(w.at)))}</div></div><button class="ib" data-a="windel" data-id="${w.id}" aria-label="মুছো">${ic('trash',15)}</button></div>`).join(''):empty('trophy','প্রথম রিপ্লাই, প্রথম রিভিউ, প্রথম পেমেন্ট, সব লিখে রাখো। কমিউনিটিতে শেয়ার করার মতো গল্প জমবে।')}</section>
-  <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('star',16)}</span>কোর্স থেকে পুরো ফায়দা নেওয়ার নিয়ম</h2></div><ul class="tips">
+  <section class="card"><div class="ch"><h2><span class="hi">${ic('star',16)}</span>কোর্স থেকে পুরো ফায়দা নেওয়ার নিয়ম</h2></div><ul class="tips">
    <li>প্রতিদিন একই সময়ে ক্লাস। রুটিনের কোর্স ব্লক মিস কোরো না।</li><li>ক্লাস দেখার পরপরই নিজে করে দেখো। প্র্যাকটিস ক্লাসের সময়ের সমান বা বেশি রাখো।</li><li>প্রতিটা লেসন থেকে নিজের ভাষায় ২-৩ লাইনের নোট আর ১টা অ্যাকশন লেখো।</li><li>অ্যাকশনটা ৭ দিনের মধ্যে আসল ক্লায়েন্টের কাজে বা পোর্টফোলিওতে লাগাও।</li><li>আটকে গেলে প্রশ্ন লিখে রাখো, পরের লাইভ ক্লাসে জিজ্ঞেস করো।</li><li>নিজের কাজ কমিউনিটিতে শেয়ার করে ফিডব্যাক নাও।</li><li>প্রতিদিন পিচ পাঠাও। কোর্স শেষ হওয়ার আগেই ক্লায়েন্ট খোঁজা শুরু করো।</li></ul></section>
  </div></div>`}
 
@@ -482,26 +547,46 @@ let qcPid='',tpPid='',gv={c:'',p:'',v:1};
 const slug=s=>String(s||'').trim().replace(/\s+/g,'').replace(/[^\wঀ-৿-]/g,'');
 function genOut(){const c=slug(gv.c)||'Client',p=slug(gv.p)||'Project',v=Math.max(1,+gv.v||1),root=`${c}_${p}_${dk().slice(0,7)}`;
  return{tree:`${root}/\n├── 01_Footage/\n├── 02_Audio/  (Music · SFX · VO)\n├── 03_Graphics/\n├── 04_Project/\n├── 05_Exports/\n└── 06_Delivery/`,cmd:`mkdir -p "${root}"/{01_Footage,02_Audio/{Music,SFX,VO},03_Graphics,04_Project,05_Exports,06_Delivery}`,file:`${c}_${p}_v${pad(v)}_${dk()}.mp4`}}
+let tTab='quote',qv={type:'YouTube 16:9',len:8,cx:'1',rush:false};
+const HPM={'YouTube 16:9':1,'Reels / TikTok 9:16':4,'Shorts 9:16':4,'Instagram 4:5':3,'Facebook':1.2,'অ্যাড / কমার্শিয়াল':6,'পডকাস্ট':.3,'ওয়েডিং / ইভেন্ট':2,'অন্যান্য':1};
+const CX={'.8':'সহজ','1':'মাঝারি','1.4':'জটিল'};
+function quote(){const len=Math.max(.1,+qv.len||1),cx=+qv.cx||1,fin=S.projects.filter(p=>p.stage>=5&&p.est>0&&tracked(p.id)>0);
+ const hf=fin.length>=2?Math.min(2,Math.max(.6,sum(fin,p=>tracked(p.id)/60/p.est)/fin.length)):1,same=fin.filter(p=>p.platform===qv.type),avg=same.length?sum(same,p=>tracked(p.id)/60)/same.length:null;
+ const hrs=Math.round((Math.max(1,(HPM[qv.type]||1)*len*cx)*hf+1)*2)/2,rate=+S.set.hourly||800,price=Math.max(500,Math.round(hrs*rate*(qv.rush?1.3:1)/500)*500),days=Math.max(1,Math.ceil(hrs/((+S.set.cap||5)*.6)))+(qv.rush?0:1);
+ return{hrs,price,days,hf,avg,n:same.length,rate}}
+const quoteMsg=q=>`Hi! For a ${qv.len}-minute ${qv.type} edit (${({'.8':'simple','1':'standard','1.4':'complex'})[qv.cx]} level), my quote is BDT ${q.price.toLocaleString('en-IN')}. This includes 2 revision rounds, colour correction, sound mix and export ready for the platform. Delivery: ${q.days} working day${q.days>1?'s':''} after I receive all footage${qv.rush?' (rush delivery)':''}. Shall I get started?`;
 function vTools(){if(!qcPid||!P(qcPid))qcPid=(S.projects.find(p=>p.stage>=2&&p.stage<=4)||S.projects[0])?.id||'';if(tpPid&&!P(tpPid))tpPid='';
- const on=S.qc[qcPid]||[];if(!gv.c&&!gv.p){const p=P(qcPid);if(p){gv.c=p.client;gv.p=p.title}}const g=genOut(),c=ctxOf(P(tpPid));
- return`<div class="pg-h"><div><h1>টুলস</h1><div class="sub">ডেলিভারির আগের চেক, এক্সপোর্ট সেটিংস, ফোল্ডার কাঠামো আর ক্লায়েন্ট মেসেজ, সব এক জায়গায়।</div></div></div>
- <div class="cols eq"><section class="card"><div class="ch"><h2><span class=\"hi\">${ic('check',16)}</span>ডেলিভারির আগে QC</h2><span class="sm mut">${bn(on.length)}/${bn(QC.length)}</span></div>
-  <select data-f="qcpid" aria-label="প্রজেক্ট">${projOpts(qcPid,'— প্রজেক্ট বাছো —')}</select><div class="bar" style="--kc:var(--ok);margin:10px 0"><i style="width:${qcPid?on.length/QC.length*100:0}%"></i></div>
-  ${QC.map((q,i)=>`<label class="chk" style="border-bottom:1px solid var(--ln)"><input type="checkbox" data-f="qci" data-i="${i}" ${on.includes(i)?'checked':''} ${qcPid?'':'disabled'}><span>${q}</span></label>`).join('')}
-  ${qcPid&&on.length===QC.length?`<div style="color:var(--ok);font-weight:700;margin-top:10px">সব ঠিক আছে, ডেলিভারির জন্য প্রস্তুত!</div>`:''}</section>
- <div class="col"><section class="card"><div class="ch"><h2><span class=\"hi\">${ic('tool',16)}</span>ফোল্ডার ও ফাইলের নাম</h2></div>
-  <div class="fgrid"><input data-g="c" value="${esc(gv.c)}" placeholder="ক্লায়েন্ট" aria-label="ক্লায়েন্ট"><input data-g="p" value="${esc(gv.p)}" placeholder="প্রজেক্ট" aria-label="প্রজেক্ট"><label class="f">ভার্সন<input data-g="v" type="number" min="1" value="${gv.v}"></label></div>
-  <div class="pre" id="g-tree">${esc(g.tree)}</div><div class="sm mut">Terminal-এ পেস্ট করলে পুরো কাঠামো তৈরি হবে:</div><div class="pre" id="g-cmd">${esc(g.cmd)}</div><div class="pre" id="g-file">${esc(g.file)}</div>
-  <div class="acts"><button class="btn sm" data-a="copyel" data-el="g-cmd">${ic('copy',14)} কমান্ড কপি</button><button class="btn sm" data-a="copyel" data-el="g-file">${ic('copy',14)} ফাইলের নাম কপি</button></div></section>
- <section class="card"><div class="ch"><h2>এক্সপোর্ট প্রিসেট</h2><span class="sm mut">সাধারণ গাইড, প্ল্যাটফর্ম বদলাতে পারে</span></div><div class="scroll"><table class="stack"><thead><tr><th>প্ল্যাটফর্ম</th><th>রেশিও / সাইজ</th><th>ভিডিও</th><th>অডিও</th></tr></thead><tbody>
+ const tabs={quote:['কোটেশন','money'],qc:['ডেলিভারি QC','check'],folder:['ফোল্ডার ও নাম','tool'],export:['এক্সপোর্ট প্রিসেট','down'],msg:['মেসেজ টেমপ্লেট','send'],lib:['প্রম্পট ও SOP','book']};
+ let body='';
+ if(tTab==='quote'){const q=quote();body=`<div class="cols"><section class="card"><div class="ch"><h2><span class="hi">${ic('money',16)}</span>কোটেশন ক্যালকুলেটর</h2></div>
+  <div class="fgrid"><label class="f">কাজের ধরন<select data-f="qv" data-k="type">${PLAT.map(x=>`<option${x===qv.type?' selected':''}>${esc(x)}</option>`).join('')}</select></label><label class="f">ফাইনাল ভিডিওর দৈর্ঘ্য (মিনিট)<input type="number" min="0.1" step="0.5" data-f="qv" data-k="len" value="${esc(qv.len)}"></label></div>
+  <div style="margin-top:14px" class="f sm" >কাজটা কতটা জটিল?</div><div class="seg" style="margin-top:6px">${Object.entries(CX).map(([k,n])=>`<button data-a="qcx" data-v="${k}" aria-pressed="${k===qv.cx}">${n}</button>`).join('')}</div>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" data-f="qv" data-k="rush" ${qv.rush?'checked':''}> জরুরি ডেলিভারি (৩০% বেশি)</label>
+  <div class="sm mut" style="margin-top:6px">তোমার ঘণ্টাপ্রতি রেট ${money(q.rate)} · সেটিংস থেকে বদলানো যায়।${q.hf!==1?` আগের প্রজেক্টে এস্টিমেটের ${bn(Math.round(q.hf*100))}% সময় লেগেছে, সেটা হিসাবে ধরা হয়েছে।`:''}${q.avg?` তোমার আগের ${bn(q.n)}টা এই ধরনের কাজে গড়ে ${bn(q.avg.toFixed(1))} ঘণ্টা লেগেছে।`:''}</div></section>
+  <section class="card t teal"><div class="th"><span>${ic('target',15)} প্রস্তাবিত কোটেশন</span></div><div class="big">${money(q.price)}</div><div class="sm mut">আনুমানিক ${bn(q.hrs)} ঘণ্টা কাজ · ডেলিভারি ${bn(q.days)} দিনে</div>
+  <div class="acts" style="margin-top:18px"><button class="btn pri" data-a="qcopy">${ic('copy',14)} ক্লায়েন্টকে পাঠানোর মেসেজ কপি</button><button class="btn" data-a="qproj">${ic('plus',14)} এই হিসাবে প্রজেক্ট বানাও</button></div>
+  <p class="sm mut" style="margin:14px 0 0">${esc(quoteMsg(q))}</p></section></div>`}
+ else if(tTab==='qc'){const on=S.qc[qcPid]||[];body=`<section class="card" style="max-width:860px"><div class="ch"><h2><span class="hi">${ic('check',16)}</span>ডেলিভারির আগে QC</h2><span class="chip${qcPid&&on.length===QC.length?' frog':''}">${bn(on.length)}/${bn(QC.length)}</span></div>
+  <select data-f="qcpid" aria-label="প্রজেক্ট">${projOpts(qcPid,'— প্রজেক্ট বাছো —')}</select><div class="bar" style="--kc:var(--ok);margin:12px 0 8px"><i style="width:${qcPid?on.length/QC.length*100:0}%"></i></div>
+  ${QC.map((q,i)=>`<label class="chk" style="border-bottom:1px solid var(--ln);padding:10px 0"><input type="checkbox" data-f="qci" data-i="${i}" ${on.includes(i)?'checked':''} ${qcPid?'':'disabled'}><span>${q}</span></label>`).join('')}
+  ${qcPid&&on.length===QC.length?`<div style="color:var(--ok);font-weight:700;margin-top:12px">সব ঠিক আছে, ডেলিভারির জন্য প্রস্তুত!</div>`:''}</section>`}
+ else if(tTab==='folder'){if(!gv.c&&!gv.p){const p=P(qcPid);if(p){gv.c=p.client;gv.p=p.title}}const g=genOut();body=`<section class="card" style="max-width:860px"><div class="ch"><h2><span class="hi">${ic('tool',16)}</span>ফোল্ডার কাঠামো ও ফাইলের নাম</h2></div>
+  <div class="fgrid"><label class="f">ক্লায়েন্ট<input data-g="c" value="${esc(gv.c)}"></label><label class="f">প্রজেক্ট<input data-g="p" value="${esc(gv.p)}"></label><label class="f">ভার্সন<input data-g="v" type="number" min="1" value="${gv.v}"></label></div>
+  <div class="pre" id="g-tree">${esc(g.tree)}</div><div class="sm mut">Mac-এর Terminal-এ পেস্ট করলে পুরো কাঠামো তৈরি হবে:</div><div class="pre" id="g-cmd">${esc(g.cmd)}</div><div class="sm mut">এক্সপোর্ট ফাইলের নাম:</div><div class="pre" id="g-file">${esc(g.file)}</div>
+  <div class="acts"><button class="btn sm" data-a="copyel" data-el="g-cmd">${ic('copy',14)} কমান্ড কপি</button><button class="btn sm" data-a="copyel" data-el="g-file">${ic('copy',14)} ফাইলের নাম কপি</button></div></section>`}
+ else if(tTab==='export'){body=`<section class="card"><div class="ch"><h2><span class="hi">${ic('down',16)}</span>এক্সপোর্ট প্রিসেট</h2><span class="sm mut">সাধারণ গাইড, প্ল্যাটফর্ম বদলাতে পারে</span></div><div class="scroll"><table class="stack"><thead><tr><th>প্ল্যাটফর্ম</th><th>রেশিও / সাইজ</th><th>ভিডিও</th><th>অডিও</th></tr></thead><tbody>
   <tr><td>YouTube</td><td>16:9 · 1920×1080 / 3840×2160</td><td>H.264; 1080p ~10–12 Mbps, 4K ~35–45 Mbps</td><td>AAC 48 kHz, ~−14 LUFS</td></tr>
   <tr><td>Reels / TikTok / Shorts</td><td>9:16 · 1080×1920</td><td>H.264, 30 fps, ~8–12 Mbps; নিচের ২০% ও ডান পাশে টেক্সট নয়</td><td>AAC 48 kHz, ~−14 LUFS</td></tr>
   <tr><td>Instagram / Facebook ফিড</td><td>4:5 · 1080×1350</td><td>H.264, ~8 Mbps</td><td>AAC 48 kHz</td></tr>
   <tr><td>LinkedIn / স্কয়ার</td><td>1:1 · 1080×1080</td><td>H.264, ~8 Mbps; সাবটাইটেল বার্ন-ইন</td><td>AAC 48 kHz</td></tr>
-  <tr><td>মাস্টার / আর্কাইভ</td><td>সোর্স অনুযায়ী</td><td>ProRes 422 HQ বা DNxHR HQ</td><td>WAV 48 kHz, 24-bit</td></tr></tbody></table></div></section></div></div>
- <section class="card mt"><div class="ch"><h2><span class=\"hi\">${ic('send',16)}</span>ক্লায়েন্ট মেসেজ টেমপ্লেট</h2><select data-f="tplpid" aria-label="প্রজেক্ট" style="width:auto;max-width:100%">${projOpts(tpPid,'— প্রজেক্ট বাছলে নাম বসে যাবে —')}</select></div>
+  <tr><td>মাস্টার / আর্কাইভ</td><td>সোর্স অনুযায়ী</td><td>ProRes 422 HQ বা DNxHR HQ</td><td>WAV 48 kHz, 24-bit</td></tr></tbody></table></div></section>`}
+ else if(tTab==='lib'){body=libHTML()}
+ else{const c=ctxOf(P(tpPid));body=`<section class="card"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>ক্লায়েন্ট মেসেজ টেমপ্লেট</h2><select data-f="tplpid" aria-label="প্রজেক্ট" style="width:auto;max-width:100%">${projOpts(tpPid,'— প্রজেক্ট বাছলে নাম বসে যাবে —')}</select></div>
   ${Object.entries(TPL).filter(([k])=>k!=='nudge').map(([k,[n,f]])=>`<div class="tp"><div class="ch" style="margin:0"><b>${n}</b><button class="btn sm" data-a="tplcopy" data-k="${k}">${ic('copy',14)} কপি</button></div><p>${esc(f(c))}</p></div>`).join('')}</section>`}
+ return`<div class="pg-h"><div><h1>টুলস</h1><div class="sub">কোটেশন, ডেলিভারির আগের চেক, ফোল্ডার কাঠামো, এক্সপোর্ট সেটিংস, ক্লায়েন্ট মেসেজ আর AI প্রম্পট ও SOP লাইব্রেরি।</div></div></div>
+ <div class="seg tabbar" role="tablist">${Object.entries(tabs).map(([k,[n,i]])=>`<button role="tab" data-a="ttab" data-v="${k}" aria-pressed="${k===tTab}">${ic(i,15)} ${n}</button>`).join('')}</div>${body}`}
 
+let rTab='day';
 function vReview(){const a0=t0d(),done=S.tasks.filter(k=>k.done&&k.doneAt>=a0),min=sum(todaySes(),x=>x.m),opn=S.tasks.filter(k=>!k.done&&k.q!=='drop'&&k.q!=='inbox'),inb=S.tasks.filter(k=>!k.done&&k.q==='inbox').length,ht=hToday(),td=dk();
  const days=[...Array(7)].map((_,i)=>addD(td,i-6)),w0=ds(days[0]),ws=sesIn(w0),wm=sum(ws,x=>x.m),bs={};ws.forEach(x=>bs[x.s]=(bs[x.s]||0)+x.m);
  const del=S.projects.filter(p=>p.deliveredAt>=w0).length,paid=sum(S.projects.filter(p=>p.paidAt>=w0),p=>p.fee);
@@ -511,18 +596,19 @@ function vReview(){const a0=t0d(),done=S.tasks.filter(k=>k.done&&k.doneAt>=a0),m
  const rv={};S.projects.forEach(p=>rv[p.client]=(rv[p.client]||0)+(+p.revUsed||0));const rc=Object.entries(rv).sort((a,b)=>b[1]-a[1])[0];
  const adh=days.map(d=>adherence(d).p).filter(x=>x!=null),adAvg=adh.length?sum(adh,x=>x)/adh.length:null,cm=sum(ws.filter(x=>isCourse(x.s)),x=>x.m);
  const wk=dk(new Date(weekStart())),r=S.reviews[wk]||{};
- return`<div class="pg-h"><div><h1>রিভিউ</h1><div class="sub">দিন শেষে ৫ মিনিট, সপ্তাহ শেষে ২০ মিনিট। এই অভ্যাসটাই বাকি সবকিছু ঠিক রাখে।</div></div></div>
- <div class="cols eq"><section class="card"><div class="ch"><h2><span class=\"hi\">${ic('ok',16)}</span>দিন শেষের শাটডাউন</h2><span class="sm mut">৫ মিনিট</span></div><div class="steps">
+ const tabs=`<div class="seg tabbar" role="tablist"><button role="tab" data-a="rtab" data-v="day" aria-pressed="${rTab==='day'}">${ic('ok',15)} আজকের শাটডাউন ও অভ্যাস</button><button role="tab" data-a="rtab" data-v="week" aria-pressed="${rTab==='week'}">${ic('chart',15)} সাপ্তাহিক রিপোর্ট ও রিভিউ</button><button role="tab" data-a="rtab" data-v="month" aria-pressed="${rTab==='month'}">${ic('book',15)} মাসিক রিপোর্ট</button></div>`;
+ const H=`<div class="pg-h"><div><h1>রিভিউ</h1><div class="sub">দিন শেষে ৫ মিনিট, সপ্তাহ শেষে ২০ মিনিট। এই অভ্যাসটাই বাকি সবকিছু ঠিক রাখে।</div></div></div>`+tabs;
+ const DAYV=`<div class="cols eq"><section class="card"><div class="ch"><h2><span class="hi">${ic('ok',16)}</span>দিন শেষের শাটডাউন</h2><span class="sm mut">৫ মিনিট</span></div><div class="steps">
   <div class="st"><div><b>আজ যা হলো</b><div class="sm mut">${fm(min)} ফোকাস · ${bn(done.length)}টা কাজ শেষ · রুটিন ${adherence(td).p==null?'—':bn(pct(adherence(td).p))+'%'}</div>${done.map(k=>`<div class="sm">✓ ${esc(k.text)}</div>`).join('')}</div></div>
   <div class="st"><div><b>কালকের টপ ৩ বাছো (Ivy Lee)</b><div class="sm mut">তারা দিয়ে বাছো, সবচেয়ে কঠিনটাকে ফ্রগ বানাও। সকালে অ্যাপ খুললেই এগুলো সামনে থাকবে।</div>${opn.slice(0,8).map(k=>taskRow(k)).join('')||'<div class="sm mut">খোলা কাজ নেই</div>'}</div></div>
   <div class="st"><div><label class="chk"><input type="checkbox" data-f="hab1" data-h="h2" ${ht.includes('h2')?'checked':''}> আজকের প্রজেক্ট ফাইল ব্যাকআপ হয়েছে</label><label class="chk"><input type="checkbox" data-f="hab1" data-h="h3" ${ht.includes('h3')?'checked':''}> সব ক্লায়েন্ট মেসেজের উত্তর দেওয়া হয়েছে</label></div></div>
   <div class="st"><div><b>ইনবক্স</b><div class="sm mut">${inb?`${bn(inb)}টা কাজ সাজানো বাকি · <a href="#tasks">সাজাও</a>`:'ফাঁকা। দারুণ!'}</div></div></div></div>
   <button class="btn pri" data-a="shut" style="width:100%;margin-top:12px">${S.shut[td]?'আজকের শাটডাউন হয়ে গেছে ✓':'দিন শেষ, ল্যাপটপ বন্ধ'}</button></section>
- <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('flame',16)}</span>অভ্যাস</h2><span class="sm mut">শেষ ৭ দিন · স্ট্রিক</span></div>
+ <section class="card"><div class="ch"><h2><span class="hi">${ic('flame',16)}</span>অভ্যাস</h2><span class="sm mut">শেষ ৭ দিন · স্ট্রিক</span></div>
   <div class="hg"><span></span>${days.map(d=>`<span class="d">${pd(d).toLocaleDateString('bn-BD',{weekday:'narrow'})}</span>`).join('')}<span class="d">স্ট্রিক</span>
   ${S.habits.map(h=>`<span class="sm" style="display:flex;align-items:center;gap:2px"><span style="flex:1">${esc(h.n)}</span><button class="ib" data-a="hdel" data-id="${esc(h.id)}" aria-label="অভ্যাস মুছো" style="width:24px;height:24px">${ic('x',13)}</button></span>${days.map(d=>{const on=(S.hlog[d]||[]).includes(h.id);return`<button class="c${on?' on':''}" data-a="hab" data-h="${esc(h.id)}" data-d="${d}" aria-label="${esc(h.n)} ${d}" aria-pressed="${on}"></button>`}).join('')}<b class="d" style="color:var(--ink)">${bn(hStreak(h.id))}</b>`).join('')}</div>
-  <form class="inline" data-form="hab" style="margin-top:12px"><input name="n" placeholder="নতুন অভ্যাস" aria-label="নতুন অভ্যাস"><button class="btn sm">যোগ</button></form></section></div>
- <div class="cols eq mt"><section class="card"><div class="ch"><h2><span class=\"hi\">${ic('chart',16)}</span>সাপ্তাহিক রিপোর্ট</h2><span class="sm mut">শেষ ৭ দিন</span></div>
+  <form class="inline" data-form="hab" style="margin-top:12px"><input name="n" placeholder="নতুন অভ্যাস" aria-label="নতুন অভ্যাস"><button class="btn sm">যোগ</button></form></section></div>`;
+ return H+(rTab==='day'?DAYV:rTab==='month'?monthHTML():`<div class="cols eq"><section class="card"><div class="ch"><h2><span class="hi">${ic('chart',16)}</span>সাপ্তাহিক রিপোর্ট</h2><span class="sm mut">শেষ ৭ দিন</span></div>
   <div class="kp"><div><b>${fm(wm)}</b><span class="sm mut">মোট ফোকাস</span></div><div><b>${bn(del)}টা</b><span class="sm mut">ডেলিভারি</span></div><div><b>${money(paid)}</b><span class="sm mut">পেমেন্ট এসেছে</span></div><div><b>${wm?money(paid/(wm/60)):'—'}</b><span class="sm mut">প্রতি ঘণ্টায় আয়</span></div><div><b>${adAvg==null?'—':bn(pct(adAvg))+'%'}</b><span class="sm mut">গড় রুটিন মানা</span></div><div><b>${fm(cm)}</b><span class="sm mut">কোর্সে সময়</span></div></div>
   <div class="vb">${days.map((d,i)=>`<div><i style="height:${byDay[i]/mx*100}%" title="${fm(byDay[i])}"></i><span>${pd(d).toLocaleDateString('bn-BD',{weekday:'short'})}</span></div>`).join('')}</div>
   <h3 style="margin-top:18px">কোন কাজে সময় গেল</h3><div class="bars">${top.length?top.map(([k,m])=>`<div class="br"><span>${esc(W(k)[0])}</span><i style="width:${m/bmx*100}%;background:${W(k)[1]}"></i><span class="nw">${fm(m)}</span></div>`).join(''):'<div class="sm mut">এই সপ্তাহে সেশন নেই</div>'}</div>
@@ -531,8 +617,109 @@ function vReview(){const a0=t0d(),done=S.tasks.filter(k=>k.done&&k.doneAt>=a0),m
   ${bc&&tot?`<li>৮০/২০: <b>${esc(bc[0])}</b> থেকে মোট আয়ের ${bn(Math.round(bc[1]/tot*100))}% এসেছে। এমন ক্লায়েন্ট আরও খোঁজো।</li>`:''}
   ${rc&&rc[1]>=2?`<li>সবচেয়ে বেশি রিভিশন চায় <b>${esc(rc[0])}</b> (${bn(rc[1])}টা)। পরের বার ব্রিফ আরও পরিষ্কার করে নাও।</li>`:''}
   ${adAvg!=null&&adAvg<.7?'<li>রুটিন ৭০%-এর কম মানা হচ্ছে। রুটিনটা হয়তো বেশি টাইট, কয়েকটা ব্লক ছোট বা বাস্তবসম্মত করো।</li>':''}</ul></section>
- <section class="card"><div class="ch"><h2><span class=\"hi\">${ic('edit',16)}</span>সাপ্তাহিক রিভিউ</h2><span class="sm mut">${bnDate(wk)} থেকে শুরু হওয়া সপ্তাহ</span></div>
-  ${[['g','এই সপ্তাহে কী ভালো গেল?'],['w','কোথায় সময় নষ্ট হলো, কেন?'],['c','কোর্স থেকে কী শিখলাম, কোথায় কাজে লাগালাম?'],['n','আগামী সপ্তাহের প্রধান ৩টা লক্ষ্য']].map(([k,q])=>`<label class="f" style="margin-bottom:12px">${q}<textarea data-f="wr" data-wk="${wk}" data-k="${k}">${esc(r[k])}</textarea></label>`).join('')}<div class="sm mut">লেখা নিজে থেকেই সেভ হয়।</div></section></div>`}
+ <section class="card"><div class="ch"><h2><span class="hi">${ic('edit',16)}</span>সাপ্তাহিক রিভিউ</h2><span class="sm mut">${bnDate(wk)} থেকে শুরু হওয়া সপ্তাহ</span></div>
+  ${[['g','এই সপ্তাহে কী ভালো গেল?'],['w','কোথায় সময় নষ্ট হলো, কেন?'],['c','কোর্স থেকে কী শিখলাম, কোথায় কাজে লাগালাম?'],['n','আগামী সপ্তাহের প্রধান ৩টা লক্ষ্য']].map(([k,q])=>`<label class="f" style="margin-bottom:12px">${q}<textarea data-f="wr" data-wk="${wk}" data-k="${k}">${esc(r[k])}</textarea></label>`).join('')}<div class="sm mut">লেখা নিজে থেকেই সেভ হয়।</div></section></div>`)}
+
+function autoPlan(){const act=S.projects.filter(p=>p.stage<=4).sort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')),rank=k=>{const p=P(k.pid);return p&&p.stage<=4?act.indexOf(p):99};
+ let picks=S.tasks.filter(k=>!k.done&&k.q==='do').sort((a,b)=>rank(a)-rank(b)).slice(0,3);
+ for(const p of act){if(picks.length>=3)break;const st=(p.steps||[]).find(x=>!x.done);if(!st)continue;let k=S.tasks.find(x=>!x.done&&x.sid===st.id);if(!k){k={id:uid(),text:`${p.title}: ${st.t}`,q:'do',pid:p.id,sid:st.id,post:0,created:Date.now()};S.tasks.push(k)}if(!picks.includes(k))picks.push(k)}
+ if(picks.length<3)picks=picks.concat(S.tasks.filter(k=>!k.done&&k.q==='plan'&&!picks.includes(k))).slice(0,3);
+ S.tasks.forEach(k=>{if(!k.done){k.top=false;k.frog=false}});picks.forEach(k=>{k.top=true;if(k.q==='inbox')k.q='do'});if(picks[0])picks[0].frog=true;
+ toast(picks.length?`আজকের টপ ${bn(picks.length)} সাজানো হলো। সবচেয়ে জরুরিটা ফ্রগ।`:'সাজানোর মতো কাজ নেই। আগে প্রজেক্ট বা কাজ যোগ করো।')}
+/* ================= v6: areas, goals, content, monthly report, library ================= */
+const A_=id=>(S.areas||[]).find(a=>a.id===id);
+const sesArea=x=>x.a||P(x.p)?.area||(isCourse(x.s)?'a-course':(x.p?'a-client':''));
+const monthStart=()=>{const x=new Date();x.setDate(1);x.setHours(0,0,0,0);return x.getTime()};
+const mKey=()=>dk().slice(0,7),wKey=()=>dk(new Date(weekStart()));
+let gPer='m';
+function goalCur(g){if(!g.src)return+g.cur||0;const from=g.p==='w'?weekStart():monthStart();
+ if(g.src==='hours')return Math.floor(sum(sesIn(from).filter(x=>sesArea(x)===g.area),x=>x.m)/60);
+ const ch=S.channels.filter(c=>c.area===g.area).map(c=>c.id);return S.posts.filter(p=>ch.includes(p.ch)&&p.st===3&&ds(p.date)>=from&&p.date<=dk()).length}
+function vGoals(){const from=gPer==='m'?monthStart():weekStart(),ses=sesIn(from),tot=sum(ses,x=>x.m),byA={};ses.forEach(x=>{const a=sesArea(x)||'none';byA[a]=(byA[a]||0)+x.m});
+ const priMin=sum(ses.filter(x=>A_(sesArea(x))?.pri==='p'),x=>x.m),key=gPer==='m'?mKey():wKey(),gs=S.goals.filter(g=>g.p===gPer&&g.k===key),gd=gs.filter(g=>goalCur(g)>=g.target).length;
+ const pk=gPer==='m'?(()=>{const d=new Date(monthStart());d.setMonth(d.getMonth()-1);return dk(d).slice(0,7)})():dk(new Date(weekStart()-7*DAY)),prev=S.goals.filter(g=>g.p===gPer&&g.k===pk);
+ const per=gPer==='m'?'এই মাসে':'এই সপ্তাহে';
+ return`<div class="pg-h"><div><h1>লক্ষ্য ও কাজের ক্ষেত্র</h1><div class="sub">প্রতিটা ক্ষেত্রের ${gPer==='m'?'মাসিক':'সাপ্তাহিক'} লক্ষ্য আর কোন কাজে কত সময় যাচ্ছে। প্রাইমারি কাজ দিনের সেরা সময়ে, সেকেন্ডারি তার পরে।</div></div>
+ <div class="acts"><div class="seg" role="group" aria-label="সময়কাল"><button data-a="gper" data-v="m" aria-pressed="${gPer==='m'}">এই মাস</button><button data-a="gper" data-v="w" aria-pressed="${gPer==='w'}">এই সপ্তাহ</button></div>${!gs.length&&prev.length?`<button class="btn" data-a="gcopy">${ic('copy',15)} আগের ${gPer==='m'?'মাসের':'সপ্তাহের'} লক্ষ্য আনো</button>`:''}<button class="btn" data-a="areaedit">${ic('edit',15)} ক্ষেত্র এডিট</button></div></div>
+ <div class="kpis">${kpi('মোট ফোকাস',fm(tot),per,Math.min(1,tot/((+S.set.cap||5)*60*(gPer==='m'?26:6))),'var(--clip)','timer')}${kpi('প্রাইমারি কাজে',tot?bn(pct(priMin/tot))+'%':'—','সময়ের ভাগ · লক্ষ্য ৬০%+',tot?priMin/tot:0,'var(--acc)','target')}${kpi('লক্ষ্য পূরণ',`${bn(gd)}/${bn(gs.length)}`,gs.length?'পুরো হওয়া লক্ষ্য':'এখনো লক্ষ্য যোগ করা হয়নি',gs.length?gd/gs.length:0,'var(--ok)','ok')}${kpi('কাজের ক্ষেত্র',bn(S.areas.length)+'টা',`প্রাইমারি ${bn(S.areas.filter(a=>a.pri==='p').length)}টা`,1,'var(--warn)','kanban')}</div>
+ ${tot?`<section class="card" style="margin-bottom:16px"><div class="th"><span>${ic('chart',15)} ${per} কোন ক্ষেত্রে সময় গেল</span></div><div class="split" style="height:14px">${S.areas.map(a=>byA[a.id]?`<i style="width:${byA[a.id]/tot*100}%;background:${a.c}" title="${esc(a.n)}"></i>`:'').join('')}${byA.none?`<i style="width:${byA.none/tot*100}%;background:var(--ln2)"></i>`:''}</div><div class="lg">${S.areas.map(a=>`<span><i style="background:${a.c}"></i>${esc(a.n)} · ${fm(byA[a.id]||0)}</span>`).join('')}${byA.none?`<span><i style="background:var(--ln2)"></i>ক্ষেত্র ছাড়া · ${fm(byA.none)}</span>`:''}</div></section>`:''}
+ <div class="bento">${S.areas.map(a=>{const ag=gs.filter(g=>g.area===a.id),pj=S.projects.filter(p=>p.area===a.id&&p.stage<=4).length,ch=S.channels.filter(c=>c.area===a.id),posted=S.posts.filter(p=>ch.some(c=>c.id===p.ch)&&p.st===3&&ds(p.date)>=from&&p.date<=dk()).length;
+  return`<section class="t s6" style="background:radial-gradient(80% 90% at 100% 0%,${a.c}30,transparent 60%),var(--glass)"><div class="th"><span><i style="width:10px;height:10px;border-radius:3px;background:${a.c};display:inline-block"></i> ${esc(a.n)}</span><button class="chip ${a.pri==='p'?'acc':''}" data-a="apri" data-id="${a.id}" style="border:0;cursor:pointer" title="প্রাইমারি / সেকেন্ডারি বদলাও">${a.pri==='p'?'প্রাইমারি':'সেকেন্ডারি'}</button></div>
+  <div class="big">${fm(byA[a.id]||0)}</div><div class="sm mut">${per} ফোকাস${pj?` · ${bn(pj)}টা চলমান প্রজেক্ট`:''}${ch.length?` · ${bn(posted)}টা পোস্ট হয়েছে`:''}</div>
+  <div style="margin-top:14px">${ag.map(g=>{const cur=goalCur(g);return`<div class="goal"><div class="gh"><span>${esc(g.t)}${g.src?` <span class="chip blue">${g.src==='hours'?'ঘণ্টা নিজে গোনে':'পোস্ট নিজে গোনে'}</span>`:''}</span><b>${bn(cur)}/${bn(g.target)}</b></div><div class="bar" style="--kc:${cur>=g.target?'var(--ok)':a.c};margin-top:6px"><i style="width:${pct(cur/Math.max(1,g.target))}%"></i></div><div class="acts" style="margin-top:6px">${g.src?'':`<button class="ib" data-a="ginc" data-id="${g.id}" data-d="-1" aria-label="এক কমাও">−</button><button class="btn sm" data-a="ginc" data-id="${g.id}" data-d="1">${ic('plus',13)} ১ যোগ</button>`}<button class="ib" data-a="gdel" data-id="${g.id}" aria-label="লক্ষ্য মুছো" style="margin-left:auto">${ic('trash',14)}</button></div></div>`}).join('')||`<div class="sm mut">${per} কোনো লক্ষ্য নেই। নিচে একটা যোগ করো।</div>`}</div>
+  <form class="glf" data-form="goal" data-area="${a.id}"><input name="t" placeholder="${a.id==='a-qafila'?'যেমন: দৈনিক পোস্টার':'নতুন লক্ষ্য'}" aria-label="নতুন লক্ষ্য" required autocomplete="off"><input name="n" type="number" min="1" value="${gPer==='m'?10:3}" aria-label="সংখ্যা"><select name="src" aria-label="কীভাবে গুনবে"><option value="">হাতে গুনব</option>${ch.length?'<option value="posts">পোস্ট নিজে গুনবে</option>':''}<option value="hours">ফোকাস ঘণ্টা নিজে গুনবে</option></select><button class="btn sm">যোগ</button></form></section>`}).join('')}</div>`}
+
+let cWeek=0;
+function vContent(){apAuto();const ws=weekStart()+cWeek*7*DAY,d0=dk(new Date(ws)),days=[...Array(7)].map((_,i)=>addD(d0,i)),ms=monthStart();
+ const wk=S.posts.filter(p=>days.includes(p.date)),done=wk.filter(p=>p.st===3).length,appr=S.posts.filter(p=>p.st===2).length,mon=S.posts.filter(p=>p.st===3&&ds(p.date)>=ms&&p.date<=dk()).length,tgt=sum(S.channels,c=>c.per);
+ const daily=S.channels.filter(c=>c.per>=7),streak=daily.length?Math.min(...daily.map(c=>streakOf(k=>S.posts.some(p=>p.ch===c.id&&p.date===k&&p.st===3)))):0;
+ const up=S.posts.filter(p=>p.st<3&&dUntil(p.date)<=3).sort((a,b)=>a.date.localeCompare(b.date));
+ return`<div class="pg-h"><div><h1>কনটেন্ট</h1><div class="sub">প্রতিটা পেজ ও চ্যানেলের পোস্ট এক ক্যালেন্ডারে: আইডিয়া → ডিজাইন → অনুমোদন → পোস্ট। ধারাবাহিকতা ভাঙলে আগে থেকে জানাবে।</div></div>
+ <div class="acts"><button class="btn" data-a="series">${ic('routine',15)} মাসের সিরিজ বানাও</button><button class="btn pri" data-a="postnew">${ic('plus',16)} নতুন পোস্ট</button></div></div>
+ <div class="kpis">${kpi('এই সপ্তাহে পোস্ট',`${bn(done)}/${bn(tgt)}`,`পরিকল্পনায় ${bn(wk.length)}টা`,tgt?done/tgt:0,'var(--ok)','send')}${kpi('দৈনিক ধারাবাহিকতা',bn(streak)+' দিন',daily.length?'দৈনিক চ্যানেলে টানা পোস্ট':'কোনো দৈনিক চ্যানেল নেই',Math.min(1,streak/30),'var(--warn)','flame')}${kpi('অনুমোদন বাকি',bn(appr)+'টা','দেখে সবুজ সংকেত দাও',appr?1:0,'var(--acc)','bell')}${kpi('এই মাসে প্রকাশিত',bn(mon)+'টা','সব চ্যানেল মিলিয়ে',Math.min(1,mon/Math.max(1,tgt*4)),'var(--clip)','chart')}</div>
+ <section class="card"><div class="ch"><div class="acts"><button class="ib" data-a="cweek" data-d="-1" aria-label="আগের সপ্তাহ">${ic('arrowl')}</button><b>${bnDate(days[0])} – ${bnDate(days[6])}</b><button class="ib" data-a="cweek" data-d="1" aria-label="পরের সপ্তাহ">${ic('arrowr')}</button>${cWeek?`<button class="btn sm gh" data-a="cweek" data-d="0">এই সপ্তাহ</button>`:''}</div><div class="acts"><span class="lg">${PST.map(([n,c])=>`<span><i style="background:${c};border-radius:50%"></i>${n}</span>`).join('')}</span><button class="btn sm" data-a="chedit">${ic('edit',13)} চ্যানেল</button></div></div>
+ ${S.channels.length?`<div class="calw"><div class="cal"><div class="cal-h"><span></span>${days.map(d=>`<span class="${d===dk()?'td':''}">${pd(d).toLocaleDateString('bn-BD',{weekday:'short'})}<b>${bn(pd(d).getDate())}</b></span>`).join('')}</div>
+ ${S.channels.map(c=>{const a=A_(c.area),cw=wk.filter(p=>p.ch===c.id),cd=cw.filter(p=>p.st===3).length;return`<div class="cal-r"><div class="cal-c"><b>${esc(c.n)}</b><small>${bn(cd)}/${bn(c.per)} এই সপ্তাহে${a?' · '+esc(a.n):''}</small><span class="bar" style="--kc:${a?.c||'var(--clip)'};margin-top:6px"><i style="width:${pct(cd/Math.max(1,c.per))}%"></i></span></div>
+  ${days.map(d=>`<div class="cell${d===dk()?' td':''}">${cw.filter(p=>p.date===d).map(p=>`<button class="pchip" data-a="postopen" data-id="${p.id}" style="--pc:${PST[p.st][1]}" title="${esc(PST[p.st][0])}"><i></i><span>${apMark(p)}${esc(p.title||PT[p.type])}</span></button>`).join('')}<button class="padd" data-a="postnew" data-ch="${c.id}" data-d="${d}" aria-label="${esc(c.n)}, ${d}-এ পোস্ট যোগ">+</button></div>`).join('')}</div>`}).join('')}</div></div>`:empty('send','প্রথমে তোমার পেজ বা চ্যানেল যোগ করো।')}</section>
+ ${apCard()}
+ <section class="card mt"><div class="ch"><h2><span class="hi">${ic('clock',16)}</span>সামনের ৩ দিনে যা এগোতে হবে</h2></div>
+ ${up.length?up.map(p=>{const c=S.channels.find(x=>x.id===p.ch);return`<div class="row"><span class="dot" style="background:${PST[p.st][1]};border-radius:50%"></span><div class="tx"><button class="lt" data-a="postopen" data-id="${p.id}"><b>${esc(p.title||PT[p.type])}</b></button><div class="sm mut">${esc(c?.n||'')} · ${esc(PT[p.type]||'')} · ${dUntil(p.date)<0?`<span style="color:var(--bad)">${bn(-dUntil(p.date))} দিন পেছনে</span>`:dUntil(p.date)===0?'আজ':dUntil(p.date)===1?'কাল':bnDay(p.date)}</div></div><select class="rsel" data-f="pst" data-id="${p.id}" aria-label="অবস্থা">${PST.map(([n],i)=>`<option value="${i}"${i===p.st?' selected':''}>${n}</option>`).join('')}</select></div>`}).join(''):empty('ok','সামনের ৩ দিনে কিছু বাকি নেই।')}</section>`}
+function openPost(id,pre={}){const p=id?S.posts.find(x=>x.id===id):null,v=p||{ch:S.channels[0]?.id||'',date:dk(),type:'poster',title:'',st:0,cap:'',link:'',reach:'',eng:'',...pre};
+ modal(`<form data-form="post" data-id="${esc(id||'')}"><h2>${p?'পোস্ট':'নতুন পোস্ট'}</h2>
+ <label class="f" style="margin-top:12px">বিষয় / শিরোনাম<input name="title" value="${esc(v.title)}" required autofocus placeholder="যেমন: মাকামে ইবরাহিমের ফজিলত"></label>
+ <div class="fgrid" style="margin-top:12px"><label class="f">চ্যানেল<select name="ch">${S.channels.map(c=>`<option value="${c.id}"${c.id===v.ch?' selected':''}>${esc(c.n)}</option>`).join('')}</select></label><label class="f">তারিখ<input type="date" name="date" value="${esc(v.date)}" required></label>
+ <label class="f">ধরন<select name="type">${Object.entries(PT).map(([k,n])=>`<option value="${k}"${k===v.type?' selected':''}>${n}</option>`).join('')}</select></label><label class="f">অবস্থা<select name="st">${PST.map(([n],i)=>`<option value="${i}"${i===+v.st?' selected':''}>${n}</option>`).join('')}</select></label></div>
+ <label class="f" style="margin-top:12px">ক্যাপশন<textarea name="cap" rows="5" placeholder="ক্যাপশন এখানে রাখো। নিচের বাটন দিয়ে Claude-এর জন্য প্রম্পট কপি করতে পারো।">${esc(v.cap)}</textarea></label>
+ <div class="fgrid" style="margin-top:12px"><label class="f">পোস্টের সময়<input type="time" name="time" value="${esc(v.time||'')}"></label><label class="f">ছবির লিংক (Google Drive বা সরাসরি ছবি)<input name="img" type="url" value="${esc(v.img||'')}" placeholder="https://drive.google.com/..."></label></div>
+ ${apPostBox(p)}<input type="hidden" name="apgo" value="">
+ <div class="fgrid" style="margin-top:12px"><label class="f">পোস্টের লিংক<input name="link" type="url" value="${esc(v.link)}" placeholder="https://"></label><div class="fgrid" style="gap:10px"><label class="f">রিচ<input name="reach" type="number" min="0" value="${esc(v.reach)}"></label><label class="f">এনগেজমেন্ট<input name="eng" type="number" min="0" value="${esc(v.eng)}"></label></div></div>
+ <div class="fbtns"><button class="btn pri" type="submit">সেভ</button><button class="btn" type="button" data-a="postprompt">${ic('copy',15)} ক্যাপশনের প্রম্পট কপি</button>${p?`<button class="btn gh" type="button" data-a="postdel" data-id="${p.id}">${ic('trash',15)} মুছো</button>`:''}</div></form>`)}
+function postPrompt(f){const ch=S.channels.find(c=>c.id===f.ch.value),a=A_(ch?.area),t=f.title.value.trim()||'{বিষয়}',ty=PT[f.type.value]||'';
+ return`তুমি ${a?a.n:'আমার প্রতিষ্ঠানের'}-এর সোশ্যাল মিডিয়া কনটেন্ট রাইটার।\nপ্ল্যাটফর্ম: ${ch?.n||''}\nধরন: ${ty}\nবিষয়: ${t}\n\nবাংলায় ৩টা ভিন্ন ক্যাপশন লেখো। প্রতিটায়: প্রথম লাইনে মনোযোগ কাড়া হুক, মাঝে ২-৩ লাইনের মূল কথা, শেষে একটা স্পষ্ট CTA।\nধর্মীয় তথ্য বা উদ্ধৃতি থাকলে নির্ভুল রাখো আর সূত্র দাও; নিশ্চিত না হলে উদ্ধৃতি দিয়ো না।\nশেষে ৮টা প্রাসঙ্গিক হ্যাশট্যাগ দাও।${ty==='রিল / শর্টস'||ty==='ভিডিও'?'\nসাথে ৩টা হুক আইডিয়া আর অন-স্ক্রিন টেক্সট দাও।':''}`}
+function openSeries(){modal(`<form data-form="series"><h2>মাসের সিরিজ বানাও</h2><p class="sm mut">যেমন Qafila-র ৩০ দিনের পোস্টার। প্রতি লাইনে একটা বিষয় লেখো, প্রতিটা বিষয় আলাদা দিনে বসে যাবে।</p>
+ <div class="fgrid" style="margin-top:12px"><label class="f">চ্যানেল<select name="ch">${S.channels.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select></label><label class="f">ধরন<select name="type">${Object.entries(PT).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
+ <label class="f">শুরুর তারিখ<input type="date" name="date" value="${dk()}" required></label><label class="f">কত দিন পরপর<select name="gap"><option value="1">প্রতিদিন</option><option value="2">একদিন পরপর</option><option value="3">৩ দিন পরপর</option><option value="7">সপ্তাহে একবার</option></select></label></div>
+ <label class="f" style="margin-top:12px">বিষয়গুলো (প্রতি লাইনে একটা)<textarea name="topics" rows="9" required placeholder="মাকামে ইবরাহিমের ফজিলত&#10;তাওয়াফের সুন্নত&#10;জমজমের পানির বরকত"></textarea></label>
+ <p class="sm mut">বিষয় নিজে ঠিক করতে না পারলে Claude-কে বলো: “Qafila পেজের জন্য ৩০টা দৈনিক পোস্টারের বিষয় দাও”, তারপর এখানে পেস্ট করো।</p>
+ <div class="fbtns"><button class="btn pri">সিরিজ বানাও</button><button class="btn gh" type="button" data-a="close">বাতিল</button></div></form>`)}
+const chRow=(c={n:'',area:'',per:3})=>`<div class="chr"><input class="n" value="${esc(c.n)}" placeholder="যেমন: Qafila · Facebook" aria-label="চ্যানেলের নাম" required><select class="a" aria-label="ক্ষেত্র">${S.areas.map(a=>`<option value="${a.id}"${a.id===c.area?' selected':''}>${esc(a.n)}</option>`).join('')}</select><input class="p" type="number" min="1" max="28" value="${c.per}" aria-label="সপ্তাহে কয়টা পোস্ট"><input type="hidden" class="id" value="${esc(c.id||'')}"><button type="button" class="ib" data-a="rrdel" aria-label="মুছো">${ic('trash',16)}</button></div>`;
+function openChannels(){modal(`<form data-form="channels"><h2>পেজ ও চ্যানেল</h2><p class="sm mut">নাম, কোন ক্ষেত্রের, আর সপ্তাহে কয়টা পোস্টের লক্ষ্য। দৈনিক হলে ৭ দাও।</p><div class="chh sm mut"><span>নাম</span><span>ক্ষেত্র</span><span>সপ্তাহে</span><span></span></div><div id="chrows">${S.channels.map(chRow).join('')}</div>
+ <button type="button" class="btn sm" data-a="chadd">${ic('plus',14)} চ্যানেল যোগ</button><div class="fbtns"><button class="btn pri">সেভ</button><button class="btn gh" type="button" data-a="close">বাতিল</button></div></form>`,true)}
+const arRow=(a={n:'',pri:'s',c:'#4b57ff'})=>`<div class="chr ar"><input class="n" value="${esc(a.n)}" placeholder="ক্ষেত্রের নাম" aria-label="ক্ষেত্রের নাম" required><select class="pr" aria-label="গুরুত্ব"><option value="p"${a.pri==='p'?' selected':''}>প্রাইমারি</option><option value="s"${a.pri!=='p'?' selected':''}>সেকেন্ডারি</option></select><input class="c" type="color" value="${esc(a.c)}" aria-label="রং"><input type="hidden" class="id" value="${esc(a.id||'')}"><button type="button" class="ib" data-a="rrdel" aria-label="মুছো">${ic('trash',16)}</button></div>`;
+function openAreas(){modal(`<form data-form="areas"><h2>কাজের ক্ষেত্র</h2><p class="sm mut">যে কাজ থেকে আয় আসে বা যার নির্দিষ্ট প্রতিশ্রুতি আছে, সেটা প্রাইমারি। লম্বা সময়ের উন্নতির কাজ সেকেন্ডারি।</p><div id="arrows">${S.areas.map(arRow).join('')}</div>
+ <button type="button" class="btn sm" data-a="aradd">${ic('plus',14)} ক্ষেত্র যোগ</button><div class="fbtns"><button class="btn pri">সেভ</button><button class="btn gh" type="button" data-a="close">বাতিল</button></div></form>`,true)}
+function monthData(){const ms=monthStart(),ses=sesIn(ms),tot=sum(ses,x=>x.m),byA={};ses.forEach(x=>{const a=sesArea(x)||'none';byA[a]=(byA[a]||0)+x.m});
+ const days=[];for(let d=dk(new Date(ms));d<=dk();d=addD(d,1))days.push(d);
+ const adh=days.map(d=>adherence(d).p).filter(x=>x!=null),adAvg=adh.length?sum(adh,x=>x)/adh.length:null;
+ const rc={};days.forEach(d=>Object.values(S.rreason[d]||{}).forEach(r=>{if(r)rc[r]=(rc[r]||0)+1}));
+ const missed=sum(days.filter(d=>d<dk()&&d>=(S.since||'')),d=>blocksFor(d).filter(b=>b.k!=='brk'&&['miss','skip'].includes(bState(d,b))).length);
+ const del=S.projects.filter(p=>p.deliveredAt>=ms).length,inc=sum(S.projects.filter(p=>p.paidAt>=ms),p=>p.fee)+sum(C().earn.filter(e=>e.at>=ms),e=>e.amt);
+ const wks=Math.max(1,days.length/7),chs=S.channels.map(c=>{const ps=S.posts.filter(p=>p.ch===c.id&&p.st===3&&ds(p.date)>=ms&&p.date<=dk());return{c,n:ps.length,t:Math.round(c.per*wks),reach:sum(ps,p=>p.reach)}});
+ const gs=S.goals.filter(g=>g.p==='m'&&g.k===mKey()),pri=sum(ses.filter(x=>A_(sesArea(x))?.pri==='p'),x=>x.m),cm=sum(ses.filter(x=>isCourse(x.s)),x=>x.m);
+ return{ms,tot,byA,adAvg,rc,missed,del,inc,chs,gs,pri,cm,days}}
+function monthHTML(){const m=monthData(),rcs=Object.entries(m.rc).sort((a,b)=>b[1]-a[1]),rmx=rcs[0]?.[1]||1,mx=Math.max(1,...S.areas.map(a=>m.byA[a.id]||0)),mn=new Date().toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
+ return`<div class="kpis">${kpi('মোট ফোকাস',fm(m.tot),`${mn} · প্রাইমারিতে ${m.tot?bn(pct(m.pri/m.tot))+'%':'—'}`,Math.min(1,m.tot/((+S.set.cap||5)*60*26)),'var(--clip)','timer')}${kpi('গড় রুটিন মানা',m.adAvg==null?'—':bn(pct(m.adAvg))+'%',`${bn(m.missed)}টা ব্লক মিস বা বাদ`,m.adAvg||0,'var(--acc)','routine')}${kpi('আয় ও ডেলিভারি',money(m.inc),`${bn(m.del)}টা প্রজেক্ট ডেলিভার্ড`,C().inc?Math.min(1,m.inc/C().inc):0,'var(--ok)','money')}${kpi('প্রকাশিত পোস্ট',bn(sum(m.chs,x=>x.n))+'টা',`লক্ষ্য ছিল ${bn(sum(m.chs,x=>x.t))}টা`,sum(m.chs,x=>x.t)?sum(m.chs,x=>x.n)/sum(m.chs,x=>x.t):0,'var(--warn)','send')}</div>
+ <div class="cols eq"><section class="card"><div class="ch"><h2><span class="hi">${ic('chart',16)}</span>কোন ক্ষেত্রে সময় গেল</h2><button class="btn sm pri" data-a="mreport">${ic('copy',14)} পুরো রিপোর্ট কপি</button></div>
+  <div class="bars">${S.areas.map(a=>`<div class="br"><span>${esc(a.n)}${a.pri==='p'?' ★':''}</span><i style="width:${(m.byA[a.id]||0)/mx*100}%;background:${a.c}"></i><span class="nw">${fm(m.byA[a.id]||0)}</span></div>`).join('')}</div>
+  <h3 style="margin-top:20px">কেন কাজ হলো না</h3>${rcs.length?`<div class="bars">${rcs.map(([k,n])=>`<div class="br"><span>${esc(REASONS[k]||k)}</span><i style="width:${n/rmx*100}%;background:var(--acc)"></i><span class="nw">${bn(n)} বার</span></div>`).join('')}</div><p class="sm" style="margin:10px 0 0;color:var(--ink2)">${({client:'জরুরি ক্লায়েন্টের কাজ বেশি ঢুকছে। রুটিনে প্রতিদিন ১ ঘণ্টা “বাফার” ব্লক রাখো।',sudden:'হঠাৎ আসা কাজ বেশি। দিনে দুবার মেসেজ দেখো, বাকি সময় ফোকাস।',tired:'ক্লান্তি বড় কারণ। ঘুম আর বিরতির সময় ঠিক রাখো, কঠিন কাজ সকালে।',phone:'ফোন বড় বাধা। ফোকাস সেশনে ফোন অন্য ঘরে বা Do Not Disturb-এ রাখো।',tight:'রুটিন বাস্তবের চেয়ে বেশি টাইট। ব্লকগুলো ছোট করো বা সংখ্যা কমাও।',family:'পারিবারিক দায়িত্ব রুটিনে আগে থেকে জায়গা দাও।',other:'“অন্যান্য” কারণ বেশি। পরের মাসে কারণগুলো আরও নির্দিষ্ট করে লেখো।'})[rcs[0][0]]}</p>`:'<p class="sm mut">মিস হওয়া ব্লকে “কেন হলো না” বাছলে এখানে কারণের হিসাব দেখাবে।</p>'}</section>
+ <section class="card"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>কনটেন্ট ও লক্ষ্য</h2></div>
+  ${m.chs.length?m.chs.map(x=>`<div class="goal"><div class="gh"><span>${esc(x.c.n)}</span><b>${bn(x.n)}/${bn(x.t)}${x.reach?` · রিচ ${bn(x.reach.toLocaleString('en-IN'))}`:''}</b></div><div class="bar" style="--kc:${A_(x.c.area)?.c||'var(--clip)'};margin-top:6px"><i style="width:${pct(x.n/Math.max(1,x.t))}%"></i></div></div>`).join(''):'<p class="sm mut">কোনো চ্যানেল নেই।</p>'}
+  <h3 style="margin-top:20px">মাসিক লক্ষ্য</h3>${m.gs.length?m.gs.map(g=>{const cur=goalCur(g);return`<div class="kv"><span>${esc(g.t)} <span class="sm mut">· ${esc(A_(g.area)?.n||'')}</span></span><b style="color:${cur>=g.target?'var(--ok)':'inherit'}">${bn(cur)}/${bn(g.target)}${cur>=g.target?' ✓':''}</b></div>`}).join(''):'<p class="sm mut">এই মাসে কোনো লক্ষ্য নেই। “লক্ষ্য” পেজ থেকে যোগ করো।</p>'}
+  <div class="kv" style="margin-top:12px"><span>কোর্সে সময়</span><b>${fm(m.cm)}</b></div></section></div>`}
+function monthText(){const m=monthData(),mn=new Date().toLocaleDateString('bn-BD',{month:'long',year:'numeric'}),L=[`Edit Flow মাসিক রিপোর্ট · ${mn}`,'',`মোট ফোকাস: ${fm(m.tot)} (প্রাইমারি কাজে ${m.tot?bn(pct(m.pri/m.tot))+'%':'—'})`,`গড় রুটিন মানা: ${m.adAvg==null?'—':bn(pct(m.adAvg))+'%'} · মিস/বাদ ব্লক: ${bn(m.missed)}টা`,`আয়: ${money(m.inc)} · ডেলিভার্ড প্রজেক্ট: ${bn(m.del)}টা`,`কোর্সে সময়: ${fm(m.cm)}`,'','ক্ষেত্র অনুযায়ী সময়:'];
+ S.areas.forEach(a=>L.push(`• ${a.n}${a.pri==='p'?' (প্রাইমারি)':''}: ${fm(m.byA[a.id]||0)}`));L.push('','কনটেন্ট:');m.chs.forEach(x=>L.push(`• ${x.c.n}: ${bn(x.n)}/${bn(x.t)} পোস্ট${x.reach?`, রিচ ${bn(x.reach)}`:''}`));
+ const rc=Object.entries(m.rc).sort((a,b)=>b[1]-a[1]);if(rc.length){L.push('','কাজ না হওয়ার কারণ:');rc.forEach(([k,n])=>L.push(`• ${REASONS[k]||k}: ${bn(n)} বার`))}
+ if(m.gs.length){L.push('','মাসিক লক্ষ্য:');m.gs.forEach(g=>{const c=goalCur(g);L.push(`• ${g.t} (${A_(g.area)?.n||''}): ${bn(c)}/${bn(g.target)}${c>=g.target?' ✓':''}`)})}
+ return L.join('\n')}
+let lT='all';
+function libHTML(){const L=S.lib.filter(x=>lT==='all'||x.type===lT),TY={prompt:'AI প্রম্পট',sop:'SOP',idea:'আইডিয়া'};
+ return`<section class="card"><div class="ch"><div class="seg" role="tablist">${[['all','সব'],['prompt','AI প্রম্পট'],['sop','SOP'],['idea','আইডিয়া']].map(([k,n])=>`<button data-a="ltype" data-v="${k}" aria-pressed="${k===lT}">${n} <span class="mut">${bn(k==='all'?S.lib.length:S.lib.filter(x=>x.type===k).length)}</span></button>`).join('')}</div><div class="acts"><input id="lsearch" placeholder="লাইব্রেরিতে খোঁজো" style="width:220px" aria-label="লাইব্রেরিতে খোঁজো"><button class="btn sm pri" data-a="libnew">${ic('plus',14)} নতুন</button></div></div>
+ <div class="libg">${L.map(x=>`<article class="libc" data-q="${esc((x.t+' '+x.b).toLowerCase())}"><div class="th" style="margin-bottom:10px"><span class="chip ${x.type==='prompt'?'blue':x.type==='sop'?'teal':'warn'}">${TY[x.type]}</span>${A_(x.area)?`<span class="sm mut">${esc(A_(x.area).n)}</span>`:''}</div><h3 style="margin-bottom:8px">${esc(x.t)}</h3><p class="sm mut libb">${esc(x.b)}</p><div class="acts"><button class="btn sm" data-a="libcopy" data-id="${x.id}">${ic('copy',13)} কপি</button><button class="btn sm gh" data-a="libedit" data-id="${x.id}">খোলো / এডিট</button></div></article>`).join('')||empty('book','এখানে এখনো কিছু নেই।')}</div>
+ <p class="sm mut" style="margin:0">প্রম্পটের {বিষয়} এর মতো অংশ বদলে Claude-কে দাও। যে প্রম্পট ভালো ফল দেয় সেটা এখানে জমিয়ে রাখো, প্রতিবার নতুন করে লিখতে হবে না।</p></section>`}
+function openLib(id){const x=id?S.lib.find(y=>y.id===id):null,v=x||{type:'prompt',t:'',b:'',area:''};
+ modal(`<form data-form="lib" data-id="${esc(id||'')}"><h2>${x?'লাইব্রেরি':'লাইব্রেরিতে যোগ করো'}</h2><div class="fgrid" style="margin-top:12px"><label class="f">ধরন<select name="type"><option value="prompt"${v.type==='prompt'?' selected':''}>AI প্রম্পট</option><option value="sop"${v.type==='sop'?' selected':''}>SOP (কাজের ধাপ)</option><option value="idea"${v.type==='idea'?' selected':''}>আইডিয়া</option></select></label><label class="f">ক্ষেত্র<select name="area"><option value="">সব ক্ষেত্র</option>${S.areas.map(a=>`<option value="${a.id}"${a.id===v.area?' selected':''}>${esc(a.n)}</option>`).join('')}</select></label></div>
+ <label class="f" style="margin-top:12px">শিরোনাম<input name="t" value="${esc(v.t)}" required autofocus></label><label class="f" style="margin-top:12px">লেখা<textarea name="b" rows="10" required>${esc(v.b)}</textarea></label>
+ <div class="fbtns"><button class="btn pri">সেভ</button>${x?`<button class="btn" type="button" data-a="libcopy" data-id="${x.id}">${ic('copy',15)} কপি</button><button class="btn gh" type="button" data-a="libdel" data-id="${x.id}">${ic('trash',15)} মুছো</button>`:''}</div></form>`,true)}
 
 /* ================= standalone ================= */
 function dlBackup(){if(INCLAUDE){copy(JSON.stringify(S));return}try{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`EditFlow-backup-${dk()}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);S.set.lastExport=dk();persist();render();toast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে। iCloud Drive বা Google Drive-এ রেখে দাও।')}catch(e){copy(JSON.stringify(S))}}
@@ -553,16 +740,30 @@ if(!INCLAUDE){
 function modal(html,wide){const m=$('#md');m.className='md'+(wide?' wide':'');m.innerHTML=html;$('#ov').hidden=false;setTimeout(()=>{const f=$('#md [autofocus]')||$('#md input:not([type=checkbox]):not([type=hidden]),#md textarea');f?.focus()},40)}
 const close=()=>{$('#ov').hidden=true;$('#md').innerHTML='';pendingRestore=null;if(needRender){needRender=false;render()}};
 let needRender=false;
-function openProj(id){const p=id?P(id):null,v=p||{title:'',client:'',platform:PLAT[0],deadline:addD(dk(),7),est:6,fee:0,revUsed:0,revMax:2,stage:0,notes:'',rv:{}},rv=v.rv||{};
- modal(`<form data-form="proj" data-id="${esc(id||'')}"><h2>${p?'প্রজেক্ট':'নতুন প্রজেক্ট'}</h2>${p?`<p class="sm mut" style="margin:0 0 6px">ট্র্যাক করা সময় ${fm(tracked(p.id))}${p.est?` · এস্টিমেট ${bn(p.est)} ঘণ্টা`:''}</p>`:''}
- <label class="f" style="margin-top:12px">প্রজেক্টের নাম<input name="title" required value="${esc(v.title)}" autofocus></label>
- <div class="fgrid" style="margin-top:10px"><label class="f">ক্লায়েন্ট<input name="client" value="${esc(v.client)}"></label><label class="f">প্ল্যাটফর্ম<select name="platform">${PLAT.map(x=>`<option${x===v.platform?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+function pside(p){const st=p.steps||[],sd=st.filter(x=>x.done).length,fb=(p.fb||[]).slice().sort((a,b)=>tcs(a.tc)-tcs(b.tc)),fo=fb.filter(f=>!f.done).length;
+ return`<h3 style="display:flex;justify-content:space-between">কাজের ধাপ <span class="sm mut">${bn(sd)}/${bn(st.length)}</span></h3><div class="bar" style="--kc:var(--ok);margin:8px 0 6px"><i style="width:${st.length?sd/st.length*100:0}%"></i></div>
+ ${st.map(x=>`<label class="row${x.done?' done':''}" style="cursor:pointer"><input type="checkbox" data-f="pstep" data-pid="${p.id}" data-id="${x.id}" ${x.done?'checked':''}><span class="tx"><span>${esc(x.t)}</span></span><button type="button" class="ib" data-a="pstepdel" data-pid="${p.id}" data-id="${x.id}" aria-label="ধাপ মুছো">${ic('x',13)}</button></label>`).join('')||'<div class="sm mut">এখনো কোনো ধাপ নেই।</div>'}
+ <form class="inline" data-form="padd" data-pid="${p.id}" style="margin-top:8px"><input name="t" placeholder="নতুন ধাপ যোগ করো" aria-label="নতুন ধাপ" autocomplete="off"><button class="btn sm">যোগ</button></form>
+ ${st.length?'':`<button class="btn sm gh" data-a="pstepauto" data-pid="${p.id}" style="margin-top:6px">${ic('star',14)} প্ল্যাটফর্ম অনুযায়ী ধাপ বানাও</button>`}
+ <h3 style="margin-top:22px;display:flex;justify-content:space-between">ক্লায়েন্টের ফিডব্যাক ${fb.length?`<span class="sm mut">${bn(fb.length-fo)}/${bn(fb.length)} শেষ</span>`:''}</h3>
+ <p class="sm mut" style="margin:6px 0 8px">ক্লায়েন্টের মেসেজ যেমন আছে পেস্ট করো। টাইমকোড (যেমন 0:15, 1:02:30) ধরে চেকলিস্ট বানিয়ে দেবো।</p>
+ <form data-form="pfb" data-pid="${p.id}"><textarea name="t" rows="4" placeholder="0:15 logo ta aro boro koro&#10;1:02 ei part ta kete dao&#10;music ta ektu kom"></textarea><button class="btn sm" style="margin-top:8px">${ic('check',14)} চেকলিস্ট বানাও</button></form>
+ ${fb.map(f=>`<label class="row${f.done?' done':''}" style="cursor:pointer"><input type="checkbox" data-f="pfbd" data-pid="${p.id}" data-id="${f.id}" ${f.done?'checked':''}><span class="tx"><span>${f.tc?`<b class="chip blue" style="font-family:var(--fm)">${esc(f.tc)}</b> `:''}${esc(f.t)}</span></span></label>`).join('')}
+ ${fb.length?`<div class="acts" style="margin-top:10px"><button type="button" class="btn sm" data-a="fbcopy" data-pid="${p.id}">${ic('copy',14)} “সব ঠিক করেছি” মেসেজ কপি</button><button type="button" class="btn sm gh" data-a="fbclear" data-pid="${p.id}">শেষগুলো মুছো</button></div>`:''}`}
+const tcs=t=>{if(!t)return 1e9;return t.split(':').map(Number).reduce((a,b)=>a*60+b,0)};
+function parseFb(txt){return txt.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/),tc=m?m[1]:'';let t=(m?l.replace(m[0],''):l).replace(/^[\s\-–—•*:,.@)(]+|[\s\-–—:,]+$/g,'').trim();return{id:uid(),tc,t:(t||l).slice(0,300),done:false}})}
+function openProj(id,pre={}){const p=id?P(id):null,v=p||{title:'',client:'',platform:PLAT[0],deadline:addD(dk(),7),est:6,fee:0,revUsed:0,revMax:2,stage:0,notes:'',rv:{},...pre},rv=v.rv||{};
+ modal(`<div class="pgrid${p?'':' one'}"><form data-form="proj" data-id="${esc(id||'')}"><div class="eyebrow">${p?`${esc(STAGES[p.stage])} · ট্র্যাক করা সময় ${fm(tracked(p.id))}`:'নতুন প্রজেক্ট'}</div><h2>${p?esc(p.title):'নতুন প্রজেক্ট'}</h2>
+ <label class="f" style="margin-top:14px">প্রজেক্টের নাম<input name="title" required value="${esc(v.title)}" autofocus></label>
+ <div class="fgrid" style="margin-top:12px"><label class="f">কাজের ক্ষেত্র<select name="area">${S.areas.map(a=>`<option value="${a.id}"${a.id===(v.area||'a-client')?' selected':''}>${esc(a.n)}</option>`).join('')}</select></label><label class="f">ক্লায়েন্ট<input name="client" value="${esc(v.client)}"></label><label class="f">প্ল্যাটফর্ম<select name="platform">${PLAT.map(x=>`<option${x===v.platform?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
  <label class="f">ডেডলাইন<input type="date" name="deadline" value="${esc(v.deadline||'')}"></label><label class="f">ধাপ<select name="stage">${STAGES.map((s,i)=>`<option value="${i}"${i===v.stage?' selected':''}>${s}</option>`).join('')}</select></label>
  <label class="f">আনুমানিক সময় (ঘণ্টা)<input type="number" min="0" step="0.5" name="est" value="${esc(v.est)}"></label><label class="f">ফি (৳)<input type="number" min="0" step="100" name="fee" value="${esc(v.fee)}"></label>
  <label class="f">ফ্রি রিভিশন<input type="number" min="0" name="revMax" value="${esc(v.revMax)}"></label><label class="f">রিভিশন হয়েছে<input type="number" min="0" name="revUsed" value="${esc(v.revUsed)}"></label></div>
- <label class="f" style="margin-top:10px">নোট (ক্লায়েন্টের পছন্দ, স্টাইল, রেফারেন্স)<textarea name="notes">${esc(v.notes)}</textarea></label>
+ <label class="f" style="margin-top:12px">নোট (ক্লায়েন্টের পছন্দ, স্টাইল, রেফারেন্স)<textarea name="notes">${esc(v.notes)}</textarea></label>
+ ${p?'':`<label class="chk" style="margin-top:8px"><input type="checkbox" name="auto" ${auto()?'checked':''}> প্ল্যাটফর্ম অনুযায়ী ধাপের চেকলিস্ট আর ফুটেজের ফলো-আপ নিজে থেকে বানাও</label>`}
  ${p&&p.stage>=4?`<h3 style="margin-top:16px">সেলফ-রিভিউ</h3><label class="f" style="margin-top:8px">কী শিখলাম<textarea name="rl">${esc(rv.l)}</textarea></label><label class="f" style="margin-top:8px">কোথায় সময় নষ্ট হলো<textarea name="rs">${esc(rv.s)}</textarea></label><label class="f" style="margin-top:8px">পরের বার কী আলাদা করব<textarea name="rn">${esc(rv.n)}</textarea></label>`:''}
- <div class="fbtns"><button class="btn pri" type="submit">সেভ</button>${p?`<button class="btn" type="button" data-a="pdel" data-id="${p.id}">${ic('trash',16)} মুছো</button>`:''}<button class="btn gh" type="button" data-a="close">বাতিল</button></div></form>`)}
+ <div class="fbtns"><button class="btn pri" type="submit">সেভ</button>${p?`<button class="btn" type="button" data-a="pdel" data-id="${p.id}">${ic('trash',16)} মুছো</button>`:''}<button class="btn gh" type="button" data-a="close">বন্ধ</button></div></form>
+ ${p?`<aside class="pside" id="pside">${pside(p)}</aside>`:''}</div>`,!!p)}
 function rrow(b={s:'09:00',e:'10:00',k:'deep',t:''}){return`<div class="rr"><input type="time" class="s" value="${esc(b.s)}" aria-label="শুরু" required><input type="time" class="e" value="${esc(b.e)}" aria-label="শেষ" required><input class="t" value="${esc(b.t)}" placeholder="কী করবে" aria-label="ব্লকের নাম" required><select class="k" aria-label="ধরন">${Object.entries(RT).map(([k,v])=>`<option value="${k}"${k===b.k?' selected':''}>${v[0]}</option>`).join('')}</select><input type="hidden" class="id" value="${esc(b.id||'')}"><button type="button" class="ib" data-a="rrdel" aria-label="ব্লক মুছো">${ic('trash',16)}</button></div>`}
 function openRoutine(){const r=S.routine;
  modal(`<form data-form="routine"><h2>রুটিন এডিট</h2><p class="sm mut">কাজের দিন আর ছুটির দিনের জন্য আলাদা রুটিন। ফোকাস ধরনের ব্লকে টাইমার চালালে নিজে থেকেই “হয়েছে” হয়ে যাবে।</p>
@@ -583,31 +784,32 @@ function openLesson(id){const[l,m]=findLesson(id);if(!l)return;
  <div class="fbtns"><button class="btn pri" type="submit">সেভ</button><button class="btn" type="button" data-a="lact" data-id="${l.id}">${ic('send',14)} অ্যাকশন কাজের লিস্টে</button><button class="btn gh" type="button" data-a="ldel" data-id="${l.id}">${ic('trash',16)} মুছো</button></div></form>`)}
 function openSettings(sec){const s=S.set,c=C();
  modal(`<form data-form="settings"><h2>সেটিংস ও ডেটা</h2>
- <h3 style="margin-top:16px">তুমি ও লক্ষ্য</h3><div class="fgrid" style="margin-top:8px"><label class="f">তোমার নাম<input name="name" value="${esc(s.name)}"></label><label class="f">দৈনিক ফোকাস লক্ষ্য (ঘণ্টা)<input type="number" min="1" max="14" step="0.5" name="cap" value="${esc(s.cap)}"></label><label class="f">একসাথে সর্বোচ্চ চলমান প্রজেক্ট (WIP)<input type="number" min="1" max="10" name="wip" value="${esc(s.wip)}"></label><label class="f">বাড়তি রিভিশনের চার্জ (৳)<input type="number" min="0" step="100" name="rate" value="${esc(s.rate)}"></label></div>
- <label class="chk"><input type="checkbox" name="soft" ${s.soft?'checked':''}> সফট ব্রেক (সময় শেষে টাইমার থামবে না, শুধু জানাবে)</label><label class="chk"><input type="checkbox" name="rnotif" ${s.rnotif?'checked':''}> রুটিনের প্রতিটা ব্লক শুরুর সময় জানাও</label>
+ <h3 style="margin-top:16px">তুমি ও লক্ষ্য</h3><div class="fgrid" style="margin-top:8px"><label class="f">তোমার নাম<input name="name" value="${esc(s.name)}"></label><label class="f">দৈনিক ফোকাস লক্ষ্য (ঘণ্টা)<input type="number" min="1" max="14" step="0.5" name="cap" value="${esc(s.cap)}"></label><label class="f">একসাথে সর্বোচ্চ চলমান প্রজেক্ট (WIP)<input type="number" min="1" max="10" name="wip" value="${esc(s.wip)}"></label><label class="f">বাড়তি রিভিশনের চার্জ (৳)<input type="number" min="0" step="100" name="rate" value="${esc(s.rate)}"></label><label class="f">তোমার ঘণ্টাপ্রতি রেট (কোটেশনের জন্য, ৳)<input type="number" min="100" step="50" name="hourly" value="${esc(s.hourly||800)}"></label></div>
+ <label class="chk"><input type="checkbox" name="soft" ${s.soft?'checked':''}> সফট ব্রেক (সময় শেষে টাইমার থামবে না, শুধু জানাবে)</label><label class="chk"><input type="checkbox" name="rnotif" ${s.rnotif?'checked':''}> রুটিনের প্রতিটা ব্লক শুরুর সময় জানাও</label><label class="chk"><input type="checkbox" name="auto" ${auto()?'checked':''}> অটোমেশন: প্রজেক্টের ধাপ বদলালে চেকলিস্ট, অপেক্ষার লিস্ট আর ফলো-আপ নিজে থেকে আপডেট</label>
  <h3 style="margin-top:16px" id="set-course">কোর্স</h3><div class="fgrid" style="margin-top:8px"><label class="f">কোর্সের নাম<input name="cname" value="${esc(c.name)}"></label><label class="f">কার কোর্স<input name="cby" value="${esc(c.by)}"></label><label class="f">শুরুর তারিখ<input type="date" name="cstart" value="${esc(c.start)}"></label><label class="f">সাপ্তাহিক সময়ের লক্ষ্য (ঘণ্টা)<input type="number" min="1" max="60" name="cgoal" value="${esc(c.goal)}"></label><label class="f">আয়ের লক্ষ্য (৳)<input type="number" min="0" step="1000" name="cinc" value="${esc(c.inc)}"></label><label class="f">দৈনিক পিচের লক্ষ্য<input type="number" min="0" max="50" name="cpitch" value="${esc(c.pitch)}"></label></div>
+ ${apSettings()}
  <div class="fbtns"><button class="btn pri" type="submit">সেভ</button><button class="btn" type="button" data-a="redit">রুটিন এডিট</button></div></form>
  <h3 style="margin-top:20px">Mac অ্যাপ</h3>${inApp?`<p class="sm mut">মেনু বারে টাইমার, নোটিফিকেশন আর অফলাইন ব্যাকআপ।</p><div class="acts"><button class="btn sm" data-a="perm">মেনু বার ও নোটিফিকেশন চালু করো</button><button class="btn sm" data-a="permman">অনুমতি দেখো</button></div>
   <label class="chk" style="margin-top:10px"><input type="checkbox" data-f="macbk" ${s.macBackup?'checked':''}> প্রতিদিন Mac-এ ব্যাকআপ রাখো (Documents › Edit Flow Backups, শেষ ৩০টা)</label><div class="acts"><button class="btn sm" data-a="bknow">এখনই Mac-এ ব্যাকআপ</button><button class="btn sm gh" data-a="bkrestore">Mac ব্যাকআপ থেকে ফেরত আনো</button></div>${s.lastBackup?`<p class="sm mut">শেষ ব্যাকআপ: ${bnDate(s.lastBackup)}</p>`:''}`
   :INCLAUDE?`<p class="sm mut">Claude ডেস্কটপ অ্যাপে এই পেজ খুলে বাম পাশের “অ্যাপ হিসেবে ইনস্টল” চাপলে নিজের উইন্ডো, Dock আইকন, মেনু বারে টাইমার, নোটিফিকেশন আর Mac-এ অটো ব্যাকআপ পাবে।</p>`:`<p class="sm mut">${STANDALONE_UI()?'অ্যাপ হিসেবে চলছে।':'ব্রাউজার থেকে অ্যাপ হিসেবে ইনস্টল করলে নিজের উইন্ডো আর Dock আইকন পাবে।'} নোটিফিকেশন: ${'Notification' in window?({granted:'চালু',denied:'বন্ধ (ব্রাউজার সেটিংস থেকে চালু করো)',default:'এখনো অনুমতি দাওনি'})[Notification.permission]:'সমর্থিত নয়'}।</p><div class="acts">${STANDALONE_UI()?'':`<button class="btn sm" data-a="install">${ic('down',14)} ইনস্টল করো</button>`}${'Notification' in window&&Notification.permission==='default'?`<button class="btn sm" data-a="wnotif">নোটিফিকেশন চালু করো</button>`:''}</div>`}
  <h3 style="margin-top:20px">ডেটা</h3><p class="sm mut">${INCLAUDE?'সব কিছু আগে এই ডিভাইসে সেভ হয়, তাই ইন্টারনেট ছাড়াও কাজ চলে। নেট এলে তোমার Claude অ্যাকাউন্টে সিঙ্ক হয়, যা শুধু তুমি দেখতে পাও।':`সব ডেটা এই ডিভাইসেই থাকে, কোনো সার্ভারে যায় না। অন্য ডিভাইসে নিতে বা নিরাপদ রাখতে ব্যাকআপ ফাইল ডাউনলোড করে iCloud Drive-এ রাখো।${S.set.lastExport?` শেষ ব্যাকআপ: ${bnDate(S.set.lastExport)}।`:''}`}</p>
- <div class="acts">${INCLAUDE?'':`<button class="btn sm" data-a="dlbk">${ic('down',14)} ব্যাকআপ ফাইল ডাউনলোড</button>`}<button class="btn sm" data-a="impfile">${ic('file',14)} ব্যাকআপ ফাইল থেকে ফেরত আনো</button><input type="file" id="impfile" accept=".json,application/json" data-f="impfile" hidden><button class="btn sm" data-a="export">${ic('copy',14)} JSON কপি</button><button class="btn sm gh" data-a="import">JSON পেস্ট করে ফেরত আনো</button><button class="btn sm gh" data-a="loaddemo">নমুনা ডেটা দেখো</button><button class="btn sm gh" data-a="wipe">${ic('trash',14)} সব মুছে নতুন শুরু</button></div>`,true);
- if(sec==='course')setTimeout(()=>$('#set-course')?.scrollIntoView({block:'start'}),60)}
-function openOnb(){const real=!S.demo&&(S.projects.length||S.tasks.length||S.sessions.length),c=C();
- modal(`<form data-form="onb"><div class="eyebrow">Edit Flow ২.০</div><h2>স্বাগতম! ১ মিনিটে সাজিয়ে নাও</h2><p class="mut" style="margin:6px 0 0">এগুলো পরে সেটিংস থেকে বদলানো যাবে।</p>
+ <div class="acts">${INCLAUDE?'':`<button class="btn sm" data-a="dlbk">${ic('down',14)} ব্যাকআপ ফাইল ডাউনলোড</button>`}<button class="btn sm" data-a="impfile">${ic('file',14)} ব্যাকআপ ফাইল থেকে ফেরত আনো</button><input type="file" id="impfile" accept=".json,application/json" data-f="impfile" hidden><button class="btn sm" data-a="export">${ic('copy',14)} JSON কপি</button><button class="btn sm gh" data-a="import">JSON পেস্ট করে ফেরত আনো</button><button class="btn sm gh" data-a="wipe">${ic('trash',14)} সব মুছে নতুন শুরু</button></div>`,true);
+ if(sec==='course')setTimeout(()=>$('#set-course')?.scrollIntoView({block:'start'}),60);if(sec==='ap')setTimeout(()=>$('#set-ap')?.scrollIntoView({block:'start'}),60)}
+function openOnb(){const c=C();
+ modal(`<form data-form="onb"><div class="eyebrow">Edit Flow</div><h2>স্বাগতম! ১ মিনিটে সাজিয়ে নাও</h2><p class="mut" style="margin:6px 0 0">এগুলো পরে সেটিংস থেকে বদলানো যাবে।</p>
  <div class="fgrid" style="margin-top:16px"><label class="f">তোমার নাম<input name="name" value="${esc(S.set.name)}" autofocus></label><label class="f">দৈনিক ফোকাস লক্ষ্য (ঘণ্টা)<input type="number" min="1" max="14" step="0.5" name="cap" value="${esc(S.set.cap)}"></label>
- <label class="f">Skills to Bills কবে শুরু করেছ<input type="date" name="cstart" value="${esc(S.demo?dk():c.start)}"></label><label class="f">কোর্সে সপ্তাহে কত ঘণ্টা দেবে<input type="number" min="1" max="60" name="cgoal" value="${esc(c.goal)}"></label>
+ <label class="f">Skills to Bills কবে শুরু করেছ<input type="date" name="cstart" value="${esc(c.start)}"></label><label class="f">কোর্সে সপ্তাহে কত ঘণ্টা দেবে<input type="number" min="1" max="60" name="cgoal" value="${esc(c.goal)}"></label>
  <label class="f">কোর্স শেষে আয়ের লক্ষ্য (৳)<input type="number" min="0" step="1000" name="cinc" value="${esc(c.inc)}"></label><label class="f">দিনে কয়টা পিচ পাঠাবে<input type="number" min="0" max="50" name="cpitch" value="${esc(c.pitch)}"></label></div>
  <h3 style="margin-top:16px">ছুটির দিন</h3><div class="days" style="margin-top:8px">${WD.map((d,i)=>`<label><input type="checkbox" name="off" value="${i}" ${(S.routine.off||[]).includes(i)?'checked':''}> ${d}</label>`).join('')}</div>
  <p class="sm mut" style="margin-top:12px">একটা ভালো ডিফল্ট রুটিন সেট করা আছে: সকালে ডিপ ওয়ার্ক, দিনে দুইবার মেসেজ, বিকেলে আউটরিচ, রাতে কোর্স। পরে “রুটিন” সেকশন থেকে বদলাতে পারবে।</p>
- ${real?'':`<h3 style="margin-top:14px">কীভাবে শুরু করবে?</h3><label class="chk"><input type="radio" name="mode" value="fresh" checked> খালি থেকে নিজের কাজ দিয়ে শুরু</label><label class="chk"><input type="radio" name="mode" value="demo"> আগে নমুনা ডেটা দিয়ে ঘুরে দেখি</label>`}
+ 
  <div class="fbtns"><button class="btn pri" type="submit">শুরু করি</button></div></form>`)}
 let qType='task';
-function openQuick(t){qType=t||qType;const T={task:['কাজ','কী করতে হবে?'],proj:['প্রজেক্ট','প্রজেক্টের নাম'],wait:['অপেক্ষা','কী আসার কথা?'],q:['কোর্সের প্রশ্ন','কোথায় আটকে আছ?'],win:['উইন','আজকের সাফল্য']};
+function openQuick(t){qType=t||qType;const T={task:['কাজ','কী করতে হবে?'],proj:['প্রজেক্ট','প্রজেক্টের নাম'],wait:['অপেক্ষা','কী আসার কথা?'],post:['কনটেন্ট পোস্ট','পোস্টের বিষয়'],q:['কোর্সের প্রশ্ন','কোথায় আটকে আছ?'],win:['উইন','আজকের সাফল্য']};
  modal(`<form data-form="qadd"><h2>দ্রুত যোগ করো</h2><div class="seg" role="group" aria-label="কী যোগ করবে" style="margin:12px 0">${Object.entries(T).map(([k,v])=>`<button type="button" data-a="qtype" data-t="${k}" aria-pressed="${k===qType}">${v[0]}</button>`).join('')}</div>
  <input name="t" placeholder="${T[qType][1]}" aria-label="${T[qType][1]}" autocomplete="off" required autofocus>${qType==='wait'?'<input name="who" placeholder="কার কাছ থেকে" aria-label="কার কাছ থেকে" style="margin-top:8px">':''}
  <div class="fbtns"><button class="btn pri" type="submit">যোগ করো</button><button class="btn gh" type="button" data-a="close">বাতিল</button></div><p class="sm mut">যেকোনো জায়গা থেকে <kbd>N</kbd> চাপলে এটা খোলে।</p></form>`)}
-function openKeys(){modal(`<h2>কিবোর্ড শর্টকাট</h2><table style="margin-top:12px"><tbody>${[['⌘K / Ctrl K','খোঁজো বা কমান্ড দাও'],['N','দ্রুত যোগ করো'],['Space','ফোকাস টাইমার শুরু / থামাও'],['১–৮ (1–8)','সেকশন বদলাও'],['Z','জেন মোড'],['?','এই তালিকা'],['Esc','বন্ধ করো']].map(([k,v])=>`<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join('')}</tbody></table><p class="sm mut">Mac অ্যাপে ⌘N নতুন কাজ, ⌘1–⌘8 সেকশন, ⌘⇧F টাইমার।</p><div class="fbtns"><button class="btn" data-a="close">ঠিক আছে</button></div>`)}
+function openKeys(){modal(`<h2>কিবোর্ড শর্টকাট</h2><table style="margin-top:12px"><tbody>${[['⌘K / Ctrl K','খোঁজো বা কমান্ড দাও'],['N','দ্রুত যোগ করো'],['Space','ফোকাস টাইমার শুরু / থামাও'],['১–৯, ০','সেকশন বদলাও'],['Z','জেন মোড'],['?','এই তালিকা'],['Esc','বন্ধ করো']].map(([k,v])=>`<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join('')}</tbody></table><p class="sm mut">Mac অ্যাপে ⌘N নতুন কাজ, ⌘1–⌘8 সেকশন, ⌘⇧F টাইমার।</p><div class="fbtns"><button class="btn" data-a="close">ঠিক আছে</button></div>`)}
 function openZen(){const z=$('#zen'),t=S.timer,p=P(t.pid);z.innerHTML=`<div><div style="opacity:.7">${esc(W(t.sg)[0])}${p?' · '+esc(p.title):''} · ${esc(M[t.m]?.n)}</div><div class="tc" id="ztc"></div><div class="acts" style="justify-content:center"><button class="btn pri" data-a="tgo">${ic(t.run?'pause':'play',16)} ${t.run?'থামাও':'শুরু'}</button><button class="btn" data-a="tfin">${ic('ok',16)} সেশন শেষ</button><button class="btn" data-a="zclose">বের হও (Esc)</button></div></div>`;z.hidden=false;document.documentElement.requestFullscreen?.().catch(()=>{});tick()}
 function closeZen(){$('#zen').hidden=true;if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
 
@@ -618,9 +820,11 @@ function cmdItems(){const it=[],A=(g,l,i,run,k,sub)=>it.push({g,l,i,run,k,sub});
  A('কাজ',S.timer.run?'টাইমার থামাও':'ফোকাস টাইমার শুরু করো','play',tgo,'Space');A('কাজ','নতুন কাজ যোগ করো','plus',()=>openQuick('task'),'N');A('কাজ','নতুন প্রজেক্ট','kanban',()=>openProj());
  A('কাজ','কোর্স: ক্লাস দেখা শুরু','course',()=>startFocus({sg:'cwatch',m:'p50',pid:''}));A('কাজ','কোর্স: প্র্যাকটিস শুরু','course',()=>startFocus({sg:'cprac',m:'p50',pid:''}));
  A('কাজ','জেন মোড (ফুলস্ক্রিন টাইমার)','expand',openZen,'Z');A('কাজ','রুটিন এডিট','routine',openRoutine);A('কাজ','আজকের পিচ +১','send',()=>{outDay(dk()).p++;persist();render();toast('পিচ যোগ হলো')});
- A('কাজ','সেটিংস ও ডেটা','gear',()=>openSettings());A('কাজ','কিবোর্ড শর্টকাট','key',openKeys,'?');
+ A('কাজ','নতুন কনটেন্ট পোস্ট','send',()=>openPost());A('কাজ','মাসিক রিপোর্ট','book',()=>{rTab='month';go('review')});A('কাজ','প্রম্পট ও SOP লাইব্রেরি','book',()=>{tTab='lib';go('tools')});A('কাজ','সেটিংস ও ডেটা','gear',()=>openSettings());A('কাজ','কিবোর্ড শর্টকাট','key',openKeys,'?');
  S.projects.forEach(p=>A('প্রজেক্ট',p.title,'kanban',()=>{go('projects');openProj(p.id)},'',`${p.client} · ${STAGES[p.stage]}`));
  S.tasks.filter(k=>!k.done).forEach(k=>A('কাজের লিস্ট',k.text,'check',()=>go('tasks'),'',QN[k.q]?.[0]||'ইনবক্স'));
+ (S.lib||[]).forEach(x=>A('লাইব্রেরি',x.t,'book',()=>openLib(x.id),'',{prompt:'AI প্রম্পট',sop:'SOP',idea:'আইডিয়া'}[x.type]));
+ (S.posts||[]).filter(p=>p.st<3).forEach(p=>A('কনটেন্ট',p.title||PT[p.type],'send',()=>{go('content');openPost(p.id)},'',`${bnDate(p.date)} · ${PST[p.st][0]}`));
  allLessons().forEach(([l,m])=>A('লেসন',l.n,'book',()=>{go('course');openLesson(l.id)},'',`${m.n} · ${LST[l.st||0][0]}`));
  return it}
 function openCmd(){const c=$('#cmd');if(!c.hidden)return;c.hidden=false;const i=$('#cmdi');i.value='';cmdFilter();setTimeout(()=>i.focus(),20)}
@@ -636,21 +840,21 @@ $('#cmdl').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if
 $('#cmd').addEventListener('click',e=>{if(e.target.id==='cmd')closeCmd()});
 
 /* ================= routing & render ================= */
-const VIEWS=[['today','আজ','home',vToday,'প্রতিদিন'],['routine','রুটিন','routine',vRoutine,'প্রতিদিন'],['focus','ফোকাস','timer',vFocus,'প্রতিদিন'],['projects','প্রজেক্ট','kanban',vProjects,'ক্লায়েন্টের কাজ'],['tasks','কাজ','check',vTasks,'ক্লায়েন্টের কাজ'],['course','কোর্স','course',vCourse,'গ্রোথ'],['review','রিভিউ','chart',vReview,'গ্রোথ'],['tools','টুলস','tool',vTools,'রিসোর্স']];
+const VIEWS=[['today','আজ','home',vToday,'প্রতিদিন'],['routine','রুটিন','routine',vRoutine,'প্রতিদিন'],['focus','ফোকাস','timer',vFocus,'প্রতিদিন'],['projects','প্রজেক্ট','kanban',vProjects,'ক্লায়েন্টের কাজ'],['content','কনটেন্ট','send',vContent,'ক্লায়েন্টের কাজ'],['tasks','কাজ','check',vTasks,'ক্লায়েন্টের কাজ'],['goals','লক্ষ্য','target',vGoals,'গ্রোথ'],['course','কোর্স','course',vCourse,'গ্রোথ'],['review','রিভিউ','chart',vReview,'গ্রোথ'],['tools','টুলস','tool',vTools,'রিসোর্স']];
 let cur='today',lastView='';
 const go=id=>{if(location.hash!=='#'+id)location.hash=id;else route()};
 function route(){const h=location.hash.slice(1);cur=VIEWS.some(v=>v[0]===h)?h:'today';render()}
 function nav(){const b={today:AL.filter(a=>a.l!=='info').length,tasks:S.tasks.filter(k=>!k.done&&k.q==='inbox').length,course:dueRev().length};
  $('#nav').innerHTML=VIEWS.map(([id,n,i],x)=>`<a href="#${id}" class="np"${id===cur?' aria-current="page"':''} title="${n} · ${x+1}">${ic(i,17)}<span>${n}</span>${b[id]?`<em class="${id==='today'?'u':''}">${bn(b[id])}</em>`:''}</a>`).join('');
  const nm=(S.set.name||'').trim();$('#av').textContent=nm?[...nm][0]:'E';
- const mob=['today','routine','focus','course'];$('#bnav').innerHTML=mob.map(id=>{const v=VIEWS.find(x=>x[0]===id);return`<a href="#${id}"${id===cur?' aria-current="page"':''}>${ic(v[2],22)}<span>${id==='course'?'কোর্স':v[1]}</span>${b[id]?`<em>${bn(b[id])}</em>`:''}</a>`}).join('')+`<button data-a="more"${mob.includes(cur)?'':' aria-current="page"'}>${ic('more',22)}<span>আরো</span></button>`}
+ const mob=['today','routine','focus','content'];$('#bnav').innerHTML=mob.map(id=>{const v=VIEWS.find(x=>x[0]===id);return`<a href="#${id}"${id===cur?' aria-current="page"':''}>${ic(v[2],22)}<span>${v[1]}</span>${b[id]?`<em>${bn(b[id])}</em>`:''}</a>`}).join('')+`<button data-a="more"${mob.includes(cur)?'':' aria-current="page"'}>${ic('more',22)}<span>আরো</span></button>`}
 const ro=new ResizeObserver(()=>drawDay());
 function render(){AL=alerts();const v=VIEWS.find(x=>x[0]===cur),el=$('#view');el.innerHTML=v[3]();
  if(lastView!==cur){el.classList.remove('vin');void el.offsetWidth;el.classList.add('vin');scrollTo(0,0);lastView=cur;baseTitle=v[1]==='আজ'?'Edit Flow':`${v[1]} · Edit Flow`;document.title=baseTitle}
  ro.disconnect();const f=$('#dayfig');if(f){ro.observe(f);drawDay()}
  for(const c of $$('.stack td')){let i=0,q=c;while(q=q.previousElementSibling)i++;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
  if(cur==='projects'&&pq){const q=pq.trim().toLowerCase();$$('.pc').forEach(c=>c.hidden=!!q&&!c.dataset.q.includes(q))}
- $('#demo').hidden=!S.demo;nav();badge();tick()}
+ nav();badge();tick()}
 addEventListener('hashchange',route);
 
 /* ================= events ================= */
@@ -696,7 +900,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'rtype':{const td=dk(),cu=dayType(td);S.rday[td]=cu==='free'?'work':'free';toast(S.rday[td]==='free'?'আজ ছুটির রুটিন চলবে':'আজ কাজের রুটিন চলবে');break}
  case 'redit':openRoutine();return;
  case 'radd':$('#re-'+b.dataset.g).insertAdjacentHTML('beforeend',rrow());$('#re-'+b.dataset.g+' .rr:last-child .t').focus();return;
- case 'rrdel':b.closest('.rr').remove();return;
+ case 'rrdel':b.closest('.rr,.chr').remove();return;
  case 'rdefault':{const d=defRoutine(),off=S.routine.off;S.routine={...d,off};close();persist();render();toast('ডিফল্ট রুটিন সেট হলো');return}
  /* course */
  case 'cstart':startFocus({sg:b.dataset.k,m:'p50',pid:''});return;
@@ -720,6 +924,44 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'shut':hSet('h5',true);S.shut[dk()]=1;toast('দিন শেষ। ভালো কাজ করেছ, এবার বিশ্রাম!');break;
  /* shell */
  case 'alall':alAll=!alAll;render();return;
+ case 'gper':gPer=b.dataset.v;render();return;
+ case 'areaedit':openAreas();return;
+ case 'aradd':$('#arrows').insertAdjacentHTML('beforeend',arRow());return;
+ case 'apri':{const a=A_(id);a.pri=a.pri==='p'?'s':'p';break}
+ case 'ginc':{const g=S.goals.find(x=>x.id===id);g.cur=Math.max(0,(+g.cur||0)+(+b.dataset.d));if(g.cur===g.target&&+b.dataset.d>0)toast('লক্ষ্য পূরণ হয়েছে! দারুণ।');break}
+ case 'gdel':snap();S.goals=S.goals.filter(x=>x.id!==id);persist();render();undoToast('লক্ষ্য মুছে ফেলা হয়েছে');return;
+ case 'gcopy':{const key=gPer==='m'?mKey():wKey(),pk=gPer==='m'?(()=>{const d=new Date(monthStart());d.setMonth(d.getMonth()-1);return dk(d).slice(0,7)})():dk(new Date(weekStart()-7*DAY));S.goals.filter(g=>g.p===gPer&&g.k===pk).forEach(g=>S.goals.push({...g,id:uid(),k:key,cur:0}));toast('আগের লক্ষ্যগুলো আনা হলো');break}
+ case 'cweek':cWeek=+b.dataset.d===0?0:cWeek+(+b.dataset.d);render();return;
+ case 'chedit':openChannels();return;
+ case 'apgo':{const f=b.closest('form');if(f){f.apgo.value=b.dataset.v;f.requestSubmit()}return}
+ case 'apsync':apSync(true);return;
+ case 'aprun':apRun();return;
+ case 'aptest':apTest(b.closest('form'));return;
+ case 'apretry':{const p=S.posts.find(x=>x.id===id);if(p)apSend(p,true);return}
+ case 'apset':close();openSettings('ap');return;
+ case 'chadd':$('#chrows').insertAdjacentHTML('beforeend',chRow({n:'',area:S.areas[0]?.id,per:3}));$('#chrows .chr:last-child .n').focus();return;
+ case 'series':if(!S.channels.length){toast('আগে একটা চ্যানেল যোগ করো');openChannels();return}openSeries();return;
+ case 'postnew':if(!S.channels.length){toast('আগে একটা চ্যানেল যোগ করো');openChannels();return}openPost(null,{ch:b.dataset.ch||S.channels[0].id,date:b.dataset.d||dk()});return;
+ case 'postopen':openPost(id);return;
+ case 'postprompt':{const f=b.closest('form');copy(postPrompt(f));return}
+ case 'postdel':snap();apForget(S.posts.find(x=>x.id===id));S.posts=S.posts.filter(x=>x.id!==id);close();persist();render();undoToast('পোস্ট মুছে ফেলা হয়েছে');return;
+ case 'mreport':copy(monthText());return;
+ case 'ltype':lT=b.dataset.v;render();return;
+ case 'libnew':openLib();return;case 'libedit':openLib(id);return;
+ case 'libcopy':{const x=S.lib.find(y=>y.id===id);copy(x.b);return}
+ case 'libdel':snap();S.lib=S.lib.filter(x=>x.id!==id);close();persist();render();undoToast('মুছে ফেলা হয়েছে');return;
+ case 'pview':S.set.pview=b.dataset.v;break;
+ case 'ptab':pTab=b.dataset.v;render();return;
+ case 'ttab':tTab=b.dataset.v;render();return;
+ case 'rtab':rTab=b.dataset.v;render();return;
+ case 'qcx':qv.cx=b.dataset.v;render();return;
+ case 'qcopy':copy(quoteMsg(quote()));return;
+ case 'qproj':{const q=quote();openProj(null,{platform:qv.type,est:q.hrs,fee:q.price,deadline:addD(dk(),q.days)});return}
+ case 'autoplan':autoPlan();break;
+ case 'pstepdel':{const p=P(b.dataset.pid);p.steps=(p.steps||[]).filter(x=>x.id!==id);persist();$('#pside').innerHTML=pside(p);render();return}
+ case 'pstepauto':{const p=P(b.dataset.pid);p.steps=mkSteps(p.platform);persist();$('#pside').innerHTML=pside(p);render();return}
+ case 'fbcopy':{const p=P(b.dataset.pid),fb=(p.fb||[]).slice().sort((a,b)=>tcs(a.tc)-tcs(b.tc));copy(`Hi ${p.client||'there'}, all your notes for "${p.title}" are done:\n${fb.map(f=>`✓ ${f.tc?f.tc+' – ':''}${f.t}`).join('\n')}\nThe new version is ready. Let me know if anything else needs a tweak!`);return}
+ case 'fbclear':{const p=P(b.dataset.pid);p.fb=(p.fb||[]).filter(f=>!f.done);persist();$('#pside').innerHTML=pside(p);render();return}
  case 'dlbk':dlBackup();return;
  case 'cmdk':openCmd();return;case 'qadd':openQuick('task');return;case 'qtype':openQuick(b.dataset.t);return;case 'keys':openKeys();return;
  case 'settings':openSettings(b.dataset.sec);return;
@@ -739,8 +981,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 
 document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;const id=t.dataset.id,k=S.tasks.find(x=>x.id===id);
  switch(f){
- case 'tdone':k.done=t.checked;k.doneAt=t.checked?Date.now():0;if(t.checked&&k.frog)toast('ফ্রগ শেষ! বাকি দিনটা এখন সহজ।');break;
- case 'tpid':S.timer.pid=t.value;break;case 'tsg':S.timer.sg=t.value;break;
+ case 'tdone':k.done=t.checked;k.doneAt=t.checked?Date.now():0;if(k.sid){const p=P(k.pid),x=p?.steps?.find(y=>y.id===k.sid);if(x)x.done=t.checked}if(t.checked&&k.frog)toast('ফ্রগ শেষ! বাকি দিনটা এখন সহজ।');break;
+ case 'tpid':S.timer.pid=t.value;break;
+ case 'tarea':S.timer.area=t.value;break;
+ case 'rreason':{const l=S.rreason[dk()]||(S.rreason[dk()]={});if(t.value)l[id]=t.value;else delete l[id];persist();toast(t.value?'কারণ লিখে রাখা হলো। মাসিক রিপোর্টে দেখাবে।':'কারণ সরানো হলো');return}
+ case 'pst':{const p=S.posts.find(x=>x.id===id);if(p){p.st=+t.value;if(p.st===3)toast('পোস্ট হয়েছে! ধারাবাহিকতা বজায় থাকল।')}break}
+ case 'pstage':{const p=P(id);if(p)setStage(p,+t.value);break}
+ case 'pstep':{const p=P(t.dataset.pid),x=p?.steps?.find(y=>y.id===id);if(x){x.done=t.checked;persist();const ps=$('#pside');if(ps)ps.innerHTML=pside(p);render()}return}
+ case 'pfbd':{const p=P(t.dataset.pid),x=p?.fb?.find(y=>y.id===id);if(x){x.done=t.checked;persist();const ps=$('#pside');if(ps)ps.innerHTML=pside(p);render()}return}
+ case 'qv':{const kk=t.dataset.k;qv[kk]=t.type==='checkbox'?t.checked:t.value;render();return}case 'tsg':S.timer.sg=t.value;break;
  case 'tbox':S.timer.box=Math.max(5,Math.min(240,+t.value||45));break;
  case 'soft':S.set.soft=t.checked;break;
  case 'qcpid':qcPid=t.value;render();return;
@@ -755,6 +1004,7 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)retu
  persist();render()});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.g){gv[t.dataset.g]=t.value;const g=genOut();$('#g-tree').textContent=g.tree;$('#g-cmd').textContent=g.cmd;$('#g-file').textContent=g.file}
+ if(t.id==='lsearch'){const q=t.value.trim().toLowerCase();$$('.libc').forEach(c=>c.hidden=!!q&&!c.dataset.q.includes(q))}
  if(t.id==='psearch'){pq=t.value;const q=pq.trim().toLowerCase();$$('.pc').forEach(c=>c.hidden=!!q&&!c.dataset.q.includes(q))}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.mod){const m=C().modules.find(x=>x.id===d.dataset.mod);if(m&&m.open!==d.open){m.open=d.open;S.updatedAt=Date.now();dirty=true;saveLocal()}}},true);
 
@@ -763,9 +1013,17 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  else if(k==='wait'){const w=str('what');if(!w)return;S.waiting.push({id:uid(),what:w.slice(0,160),who:str('who').slice(0,80),since:Date.now()});f.reset()}
  else if(k==='hab'){const n=str('n');if(!n)return;S.habits.push({id:'h'+uid(),n:n.slice(0,60)});f.reset()}
  else if(k==='proj'){const id=f.dataset.id,p=id?P(id):{id:uid(),created:Date.now(),stage:0,stageAt:Date.now(),revUsed:0};
-  Object.assign(p,{title:str('title').slice(0,120),client:str('client').slice(0,80),platform:String(d.get('platform')),deadline:str('deadline'),est:Math.max(0,+d.get('est')||0),fee:Math.max(0,+d.get('fee')||0),revMax:Math.max(0,+d.get('revMax')||0),notes:String(d.get('notes')||'').slice(0,3000)});
-  const ns=+d.get('stage'),ru=Math.max(0,+d.get('revUsed')||0);if(!id){p.stage=ns;p.revUsed=ru;S.projects.push(p);if(ns>=5)p.deliveredAt=Date.now();if(ns===6)p.paidAt=Date.now();toast('প্রজেক্ট যোগ হলো')}else{const old=+p.revUsed||0;setStage(p,ns);if(ru!==old)p.revUsed=ru}
+  Object.assign(p,{area:String(d.get('area')||'a-client'),title:str('title').slice(0,120),client:str('client').slice(0,80),platform:String(d.get('platform')),deadline:str('deadline'),est:Math.max(0,+d.get('est')||0),fee:Math.max(0,+d.get('fee')||0),revMax:Math.max(0,+d.get('revMax')||0),notes:String(d.get('notes')||'').slice(0,3000)});
+  const ns=+d.get('stage'),ru=Math.max(0,+d.get('revUsed')||0);if(!id){p.stage=ns;p.revUsed=ru;S.projects.push(p);if(ns>=5)p.deliveredAt=Date.now();if(ns===6)p.paidAt=Date.now();if(d.has('auto')){p.steps=mkSteps(p.platform);if(ns===0)S.waiting.push({id:'af-'+p.id,what:`ফুটেজ: ${p.title}`,who:p.client,since:Date.now(),pid:p.id})}toast(d.has('auto')?`প্রজেক্ট যোগ হলো · ${bn((p.steps||[]).length)}টা ধাপ${ns===0?' আর ফুটেজের ফলো-আপ':''} তৈরি`:'প্রজেক্ট যোগ হলো')}else{const old=+p.revUsed||0;setStage(p,ns);if(ru!==old)p.revUsed=ru}
   if(d.has('rl'))p.rv={l:String(d.get('rl')),s:String(d.get('rs')),n:String(d.get('rn'))};close()}
+ else if(k==='padd'){const p=P(f.dataset.pid),t=str('t');if(!p||!t)return;(p.steps||(p.steps=[])).push({id:uid(),t:t.slice(0,160),done:false});persist();$('#pside').innerHTML=pside(p);render();setTimeout(()=>$('#pside [name=t]')?.focus(),30);return}
+ else if(k==='pfb'){const p=P(f.dataset.pid),items=parseFb(String(d.get('t')||''));if(!p||!items.length)return;(p.fb||(p.fb=[])).push(...items);persist();$('#pside').innerHTML=pside(p);render();toast(`${bn(items.length)}টা ফিডব্যাক চেকলিস্টে যোগ হলো`);return}
+ else if(k==='goal'){const t=str('t');if(!t)return;S.goals.push({id:uid(),area:f.dataset.area,t:t.slice(0,120),target:Math.max(1,+d.get('n')||1),cur:0,src:String(d.get('src')||''),p:gPer,k:gPer==='m'?mKey():wKey()});toast('লক্ষ্য যোগ হলো')}
+ else if(k==='post'){const id=f.dataset.id,p=id?S.posts.find(x=>x.id===id):{id:uid(),created:Date.now()};Object.assign(p,{title:str('title').slice(0,160),ch:String(d.get('ch')),date:str('date')||dk(),type:String(d.get('type')),st:+d.get('st')||0,cap:String(d.get('cap')||'').slice(0,5000),link:str('link').slice(0,500),reach:Math.max(0,+d.get('reach')||0),eng:Math.max(0,+d.get('eng')||0),img:str('img').slice(0,500),time:str('time').slice(0,5)});if(!id)S.posts.push(p);close();const apgo=str('apgo');if(apgo)setTimeout(()=>apSend(p,apgo==='1'),0);else toast(id?'সেভ হয়েছে':'পোস্ট ক্যালেন্ডারে যোগ হলো')}
+ else if(k==='series'){const ts=lines('topics');if(!ts.length)return;const gap=Math.max(1,+d.get('gap')||1);let dd=str('date')||dk();ts.forEach(t=>{S.posts.push({id:uid(),title:t.slice(0,160),ch:String(d.get('ch')),date:dd,type:String(d.get('type')),st:0,cap:'',link:'',reach:0,eng:0,created:Date.now()});dd=addD(dd,gap)});close();toast(`${bn(ts.length)}টা পোস্ট ক্যালেন্ডারে বসানো হলো`)}
+ else if(k==='channels'){const rows=$$('#chrows .chr').map(r=>({id:$('.id',r).value||'c-'+uid(),n:$('.n',r).value.trim().slice(0,60),area:$('.a',r).value,per:Math.max(1,Math.min(28,+$('.p',r).value||1))})).filter(c=>c.n);S.channels=rows;close();toast('চ্যানেল সেভ হয়েছে')}
+ else if(k==='areas'){const rows=$$('#arrows .chr').map(r=>({id:$('.id',r).value||'a-'+uid(),n:$('.n',r).value.trim().slice(0,60),pri:$('.pr',r).value,c:$('.c',r).value||'#4b57ff'})).filter(a=>a.n);if(!rows.length){toast('অন্তত একটা ক্ষেত্র রাখো');return}S.areas=rows;close();toast('ক্ষেত্র সেভ হয়েছে')}
+ else if(k==='lib'){const id=f.dataset.id,x=id?S.lib.find(y=>y.id===id):{id:uid()};Object.assign(x,{type:String(d.get('type')),area:String(d.get('area')||''),t:str('t').slice(0,120),b:String(d.get('b')||'').slice(0,8000)});if(!id)S.lib.push(x);close();toast('লাইব্রেরিতে সেভ হয়েছে')}
  else if(k==='split'){const t=S.tasks.find(x=>x.id===f.dataset.id),steps=lines('steps');if(!steps.length)return;
   steps.forEach((s,i)=>S.tasks.push({id:uid(),text:s.slice(0,200),q:t.q==='inbox'?'do':t.q,pid:t.pid,post:0,top:i===0&&!!t.top,created:Date.now()}));S.tasks=S.tasks.filter(x=>x!==t);close();toast('ধাপে ভাঙা হলো। প্রথমটা দিয়ে শুরু করো।')}
  else if(k==='import'){try{const o=JSON.parse(str('j'));if(!o||!Array.isArray(o.projects))throw 0;snap();S=fix(o);S.onb=true;close();undoToast('ডেটা ফেরত আনা হয়েছে')}catch(x){toast('এই লেখাটা ঠিক ব্যাকআপ মনে হচ্ছে না');return}}
@@ -781,17 +1039,18 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  else if(k==='earn'){const a=Math.max(0,+d.get('amt')||0);if(!a)return;c.earn.push({id:uid(),amt:a,n:str('n').slice(0,80),at:Date.now()});toast('আয় যোগ হলো। এগিয়ে চলো!')}
  else if(k==='cq'){const q=str('q');if(!q)return;c.qs.push({id:uid(),q:q.slice(0,300),done:false,at:Date.now()})}
  else if(k==='win'){const t=str('t');if(!t)return;c.wins.push({id:uid(),t:t.slice(0,200),at:Date.now()});toast('দারুণ! এভাবেই জমতে থাকুক।')}
- else if(k==='settings'){const s=S.set;s.name=str('name').slice(0,40);s.cap=Math.max(1,+d.get('cap')||5);s.wip=Math.max(1,+d.get('wip')||3);s.rate=Math.max(0,+d.get('rate')||0);s.soft=d.has('soft');s.rnotif=d.has('rnotif');
+ else if(k==='settings'){const s=S.set;s.name=str('name').slice(0,40);s.cap=Math.max(1,+d.get('cap')||5);s.wip=Math.max(1,+d.get('wip')||3);s.rate=Math.max(0,+d.get('rate')||0);s.soft=d.has('soft');s.rnotif=d.has('rnotif');s.auto=d.has('auto');s.hourly=Math.max(100,+d.get('hourly')||800);if(d.has('apch')){const a=AP(),sid=str('apsheet'),m=sid.match(/\/d\/([\w-]{20,})/);a.ch=String(d.get('apch'));a.sheet=(m?m[1]:sid)||AP_SHEET;a.url=str('apurl').slice(0,300);a.key=str('apkey').slice(0,100);a.try=0}
   c.name=str('cname').slice(0,60)||'Skills to Bills';c.by=str('cby').slice(0,60);c.start=str('cstart')||c.start;c.goal=Math.max(1,+d.get('cgoal')||6);c.inc=Math.max(0,+d.get('cinc')||0);c.pitch=Math.max(0,+d.get('cpitch')||0);close();toast('সেভ হয়েছে')}
- else if(k==='onb'){const mode=d.get('mode');if(mode==='demo'){const nm=str('name');S=demo();S.set.name=nm}else if(mode==='fresh'&&S.demo){const rt=S.routine;S=blank();S.routine=rt}
+ else if(k==='onb'){
   S.onb=true;S.set.name=str('name').slice(0,40);S.set.cap=Math.max(1,+d.get('cap')||5);S.routine.off=d.getAll('off').map(Number);
-  if(mode!=='demo')C().start=str('cstart')||dk();C().goal=Math.max(1,+d.get('cgoal')||6);C().inc=Math.max(0,+d.get('cinc')||0);C().pitch=Math.max(0,+d.get('cpitch')||0);close();toast(mode==='demo'?'নমুনা ডেটা দিয়ে ঘুরে দেখো। উপরের নীল বার থেকে যেকোনো সময় মুছতে পারবে।':'সব প্রস্তুত! প্রথম প্রজেক্ট বা কাজ যোগ করো।')}
+  C().start=str('cstart')||dk();C().goal=Math.max(1,+d.get('cgoal')||6);C().inc=Math.max(0,+d.get('cinc')||0);C().pitch=Math.max(0,+d.get('cpitch')||0);close();toast('সব প্রস্তুত! প্রথম প্রজেক্ট বা কাজ যোগ করো।')}
  else if(k==='qadd'){const t=str('t');if(!t)return;
   if(qType==='task'){S.tasks.push({id:uid(),text:t.slice(0,200),q:'inbox',post:0,created:Date.now()});toast('ইনবক্সে রাখা হলো')}
   else if(qType==='wait'){S.waiting.push({id:uid(),what:t.slice(0,160),who:str('who').slice(0,80),since:Date.now()});toast('অপেক্ষার লিস্টে রাখা হলো')}
   else if(qType==='q'){c.qs.push({id:uid(),q:t.slice(0,300),done:false,at:Date.now()});toast('প্রশ্নের খাতায় রাখা হলো')}
   else if(qType==='win'){c.wins.push({id:uid(),t:t.slice(0,200),at:Date.now()});toast('উইন জার্নালে রাখা হলো')}
   else if(qType==='proj'){close();openProj();$('#md [name=title]').value=t;return}
+  else if(qType==='post'){close();openPost(null,{title:t});return}
   close()}
  persist();render()});
 
@@ -812,7 +1071,7 @@ addEventListener('keydown',e=>{
  else if(e.key==='?'){e.preventDefault();openKeys()}
  else if(e.key===' '){if(e.target.closest?.('button,a,summary'))return;e.preventDefault();tgo()}
  else if(e.key==='z'||e.key==='Z'){e.preventDefault();$('#zen').hidden?openZen():closeZen()}
- else if(/^[1-8]$/.test(e.key)){go(VIEWS[+e.key-1][0])}});
+ else if(/^[0-9]$/.test(e.key)){const v=VIEWS[e.key==='0'?9:+e.key-1];if(v)go(v[0])}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('#zen').hidden)closeZen()});
 
@@ -826,7 +1085,88 @@ setInterval(()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m===last
 
 /* boot */
 for(const c of $$('.stack td')){let i=0,q=c;while(q=q.previousElementSibling)i++;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+if(demoStripped){dirty=true;saveLocal()}
 route();status();setInterval(tick,1000);
-if(!S.onb)setTimeout(openOnb,300);
+if(!S.onb)setTimeout(openOnb,300);else if(demoStripped)setTimeout(()=>toast('নমুনা ডেটা সরিয়ে দেওয়া হয়েছে। এখন শুধু তোমার নিজের ডেটা আছে।'),600);
 connect().catch(()=>status());initDesk().catch(()=>{});
+/* ================= auto-post: Google Sheet ⇄ Facebook + Instagram =================
+   শিটের ভেতরের Apps Script নির্ধারিত সময়ে পোস্ট করে। Edit Flow শুধু শিটে পোস্ট পাঠায় আর ফলাফল পড়ে।
+   Claude-এর ভেতরে: Google Sheets কানেক্টর (mcp)। বাইরে: শিটের Web App (URL + কী)। */
+const AP_SHEET='1LFbsTp-etsJok_moDDFyINcJiVRJyjEdkFDnX5nzOj8';
+const AP_H={date:'তারিখ',text:'পোস্টের লেখা',img:'ছবির লিংক',note:'নোট',st:'অবস্থা',ok:'অনুমোদন',time:'সময়',links:'লিংক',id:'EF-ID'};
+const AP=()=>S.set.ap||(S.set.ap={sheet:AP_SHEET,ch:'c-qfb',url:'',key:'',last:0,try:0,err:'',gone:[]});
+let apMcp,apBusy=false;
+async function apBack(){if(INCLAUDE){if(apMcp===undefined)apMcp=await claude.use('mcp').catch(()=>null);if(apMcp)return'mcp'}const a=AP();return a.url&&a.key?'web':''}
+const apReady=()=>INCLAUDE||!!(AP().url&&AP().key);
+function apErrMsg(e){const c=e?.code,m={needs_reauth:'Google Sheets কানেক্টরের সংযোগ শেষ হয়ে গেছে — claude.ai Settings → Connectors থেকে আবার সংযোগ দাও',server_not_connected:'Google Sheets কানেক্টর যুক্ত নেই — claude.ai Settings → Connectors থেকে যোগ করো',selection_required:'একাধিক Google Sheets কানেক্টর আছে — কোনটা ব্যবহার হবে বেছে দাও',not_in_manifest:'এই পেজে Google Sheets ব্যবহারের অনুমতি বন্ধ আছে',approval_required:'Google Sheets ব্যবহারের অনুমতি দরকার — আবার চেষ্টা করে Allow চাপো',blocked_by_policy:'প্রতিষ্ঠানের নিয়মে Google Sheets এখানে বন্ধ',not_granted:'এই ভিউতে কানেক্টর চলে না',capability_disabled:'এই ভিউতে কানেক্টর চলে না'};return m[c]||String(e?.message||e||'অজানা সমস্যা').slice(0,160)}
+async function apCall(tool,input){const r=await apMcp.callTool('Google Sheets',tool,input,{cache:false});let p=r?.payload??r;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}if(p&&p.content&&!Array.isArray(p.content))p=p.content;return p}
+async function apWeb(action,data={}){const a=AP();let r;try{r=await fetch(a.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:a.key,action,...data})})}catch(e){throw new Error(navigator.onLine?'শিটের Web App-এ পৌঁছানো যায়নি — URL ঠিক আছে কিনা দেখো':'ইন্টারনেট নেই')}
+ let j;try{j=await r.json()}catch(e){throw new Error('Web App থেকে ঠিক উত্তর আসেনি — Deploy করার সময় “Who has access: Anyone” দেওয়া হয়েছিল কিনা দেখো')}if(!j.ok)throw new Error(j.error||'অজানা সমস্যা');return j}
+async function apRead(){const b=await apBack();if(!b)throw new Error(INCLAUDE?'Google Sheets কানেক্টর পাওয়া যায়নি':'সেটিংসে শিটের Web App URL আর কী দাও');
+ if(b==='mcp')return(await apCall('get_values',{spreadsheetId:AP().sheet,range:'A1:Z2000'}))?.values||[];return(await apWeb('read')).values||[]}
+async function apWrite(range,values){const b=await apBack();if(b==='mcp'){await apCall('update_values',{spreadsheetId:AP().sheet,range,values});return}if(!b)throw new Error('শিটের সংযোগ নেই');await apWeb('write',{range,values})}
+const apCol=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+const apEn=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+function apDate(s){s=apEn(s||'').trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(!m)return'';const y=m[3].length===2?'20'+m[3]:m[3];return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+const apSheetDate=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`:'';
+function apTime(s){s=apEn(s||'').trim().toLowerCase();const m=s.match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/);if(!m)return'';let h=+m[1];if(m[3]==='pm'&&h<12)h+=12;if(m[3]==='am'&&h===12)h=0;return`${String(h).padStart(2,'0')}:${m[2]||'00'}`}
+function apTitle(t){const l=String(t).split('\n').map(x=>x.replace(/^[^\p{L}\p{N}]+/u,'').trim()).find(Boolean)||'পোস্ট';return l.slice(0,80)}
+const apLink=(s,host)=>{const m=String(s||'').match(new RegExp('https://www\\.'+host+'\\.com/\\S+'));return m?m[0]:''};
+function apModel(values){const h=(values[0]||[]).map(x=>String(x).trim()),I={};for(const k in AP_H)I[k]=h.indexOf(AP_H[k]);
+ const rows=[];let free=0;for(let r=1;r<values.length;r++){const v=values[r]||[],g=k=>I[k]<0?'':String(v[I[k]]??'');const text=g('text').trim(),id=g('id').trim(),links=g('links');
+  if(!text&&!id&&!links.trim()){if(!free)free=r+1;continue}
+  rows.push({row:r+1,id,date:apDate(g('date')),time:apTime(g('time')),text,img:g('img').trim(),st:g('st'),ok:/^(true|হ্যাঁ|yes)$/i.test(g('ok').trim()),fb:apLink(links,'facebook'),ig:apLink(links,'instagram')})}
+ return{h,I,rows,free:free||Math.max(values.length+1,2)}}
+async function apLoad(){let M=apModel(await apRead());if(!M.h.length||M.I.text<0)throw new Error('শিটে “পোস্টের লেখা” কলাম পাওয়া যায়নি — ঠিক শিট দেওয়া হয়েছে কিনা দেখো');
+ if(M.I.id<0){await apWrite(`${apCol(M.h.length+1)}1`,[[AP_H.id]]);M=apModel(await apRead())}return M}
+function apApply(p,r){p.ap={row:r.row,ok:r.ok,s:r.st,fb:r.fb,ig:r.ig};if(r.fb){p.st=3;if(!p.link)p.link=r.fb}else if(r.ok&&p.st<2)p.st=2}
+async function apSync(manual){if(apBusy)return;apBusy=true;const a=AP();a.try=Date.now();if(manual)toast('শিটের সাথে সিঙ্ক হচ্ছে…');
+ try{const M=await apLoad(),gone=new Set(a.gone||[]),byId=new Map(S.posts.map(p=>[p.id,p])),seen=new Set(),tags=[];let imp=0,done=0;
+  for(const r of M.rows){if(r.id&&gone.has(r.id))continue;let p=r.id?byId.get(r.id):null;
+   if(!p){if(!r.text)continue;p={id:r.id||uid(),created:Date.now(),ch:a.ch,date:r.date||dk(),type:'poster',title:apTitle(r.text),st:0,cap:r.text,link:'',reach:0,eng:0,img:r.img,time:r.time};S.posts.push(p);byId.set(p.id,p);imp++;if(!r.id)tags.push([r.row,p.id])}
+   const was=p.st;apApply(p,r);if(was<3&&p.st===3)done++;seen.add(p.id)}
+  for(const p of S.posts)if(p.ap&&!seen.has(p.id))delete p.ap;
+  for(const[row,id]of tags)await apWrite(`${apCol(M.I.id+1)}${row}`,[[id]]);
+  a.last=Date.now();a.err='';persist();render();if(manual)toast(`সিঙ্ক হয়েছে${imp?` · শিট থেকে ${bn(imp)}টা পোস্ট এল`:''}${done?` · ${bn(done)}টা প্রকাশিত`:''}`)}
+ catch(e){a.err=apErrMsg(e);persist();render();if(manual)toast('সিঙ্ক হয়নি: '+a.err)}
+ finally{apBusy=false}}
+function apAuto(){if(!apReady()||apBusy||!navigator.onLine)return;if(Date.now()-(AP().try||0)<5*60e3)return;AP().try=Date.now();setTimeout(()=>apSync(false),600)}
+async function apSend(p,ok){if(!p)return;if(!String(p.cap||'').trim()){toast('আগে ক্যাপশন লেখো — শিটে ক্যাপশনটাই পোস্ট হয়');openPost(p.id);return}
+ if(p.ap?.fb){toast('এই পোস্টটা আগেই প্রকাশ হয়ে গেছে');return}
+ if(!apReady()){toast('আগে অটো-পোস্টের সংযোগ সেট করো','সেটিংস',()=>openSettings('ap'));return}
+ toast(ok?'শিডিউল করা হচ্ছে…':'শিটে পাঠানো হচ্ছে…');
+ try{const M=await apLoad(),r=M.rows.find(x=>x.id===p.id);if(r?.fb){apApply(p,r);persist();render();toast('এই পোস্টটা আগেই প্রকাশ হয়ে গেছে');return}
+  const row=r?r.row:M.free,arr=Array(M.h.length).fill(null),set=(k,v)=>{if(M.I[k]>=0)arr[M.I[k]]=v};
+  set('date',apSheetDate(p.date));set('text',p.cap);set('img',p.img||'');set('note',r?null:(p.title||''));set('st','');set('ok',!!ok);set('time',p.time||'');set('id',p.id);
+  await apWrite(`A${row}:${apCol(M.h.length)}${row}`,[arr]);
+  AP().gone=(AP().gone||[]).filter(x=>x!==p.id);p.ap={row,ok:!!ok,s:'',fb:'',ig:''};if(p.st<2)p.st=2;persist();render();
+  toast(ok?`শিডিউল হয়েছে · ${bnDate(p.date)}${p.time?' '+p.time:''} থেকে ১০ মিনিটের মধ্যে Facebook${p.img?' + Instagram':''}-এ যাবে`:'শিটে পাঠানো হয়েছে · অনুমোদনের অপেক্ষায়')}
+ catch(e){toast('পাঠানো যায়নি: '+apErrMsg(e))}}
+async function apForget(p){if(!p?.ap||p.ap.fb)return;const a=AP();a.gone=[...(a.gone||[]),p.id].slice(-200);
+ try{const M=await apLoad(),r=M.rows.find(x=>x.id===p.id);if(r&&!r.fb&&M.I.ok>=0)await apWrite(`${apCol(M.I.ok+1)}${r.row}`,[[false]])}catch(e){toast('শিটে অনুমোদন তোলা যায়নি: '+apErrMsg(e))}}
+async function apRun(){try{toast('শিট এখনই চেক করছে…');const j=await apWeb('run'),r=j.result||{};toast(r.busy?'আরেকটা চেক চলছে, একটু পরে দেখো':`চেক শেষ · পোস্ট হয়েছে ${bn(r.posted||0)} · অপেক্ষায় ${bn(r.waiting||0)}${r.failed?` · সমস্যা ${bn(r.failed)}`:''}`);setTimeout(()=>apSync(false),400)}catch(e){toast('চালানো যায়নি: '+apErrMsg(e))}}
+async function apTest(f){const a=AP();if(f){const sid=String(f.apsheet?.value||'').trim(),m=sid.match(/\/d\/([\w-]{20,})/);a.sheet=(m?m[1]:sid)||AP_SHEET;a.url=String(f.apurl?.value||'').trim();a.key=String(f.apkey?.value||'').trim();if(f.apch)a.ch=f.apch.value}
+ try{toast('সংযোগ পরীক্ষা হচ্ছে…');const M=await apLoad();a.err='';persist();toast(`সংযোগ ঠিক আছে ✅ · শিটে ${bn(M.rows.length)}টা পোস্ট${(await apBack())==='mcp'?' · Google Sheets কানেক্টর দিয়ে':' · Web App দিয়ে'}`)}catch(e){a.err=apErrMsg(e);persist();toast('সংযোগ হয়নি: '+a.err)}}
+function apMark(p){if(!p.ap||p.ap.fb)return'';return/❌/.test(p.ap.s||'')?'⚠️ ':p.ap.ok?'⏰ ':'📤 '}
+function apState(p){const x=p.ap;if(!x)return'';if(x.fb)return'প্রকাশিত ✅';if(/❌/.test(x.s||''))return x.s;if(x.s)return x.s;return x.ok?'⏰ শিডিউলে আছে — নির্ধারিত সময়ে যাবে':'📤 শিটে আছে, অনুমোদন বাকি'}
+const apA=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
+function apPostBox(p){if(!apReady())return`<div class="apbox"><span class="sm mut">${ic('send',14)} Facebook + Instagram-এ অটো-পোস্ট চালু করতে <button class="lt" type="button" data-a="apset">সেটিংসে সংযোগ দাও</button>।</span></div>`;
+ const x=p?.ap;return`<div class="apbox"><div class="sm"><b>অটো-পোস্ট (Facebook + Instagram)</b>${x?`<div class="mut" style="margin-top:2px">${esc(apState(p))}${x.fb?` · ${apA(x.fb,'Facebook')}${x.ig?' · '+apA(x.ig,'Instagram'):''}`:''}</div>`:`<div class="mut" style="margin-top:2px">ক্যাপশন, ছবি আর সময় দিয়ে শিডিউল করো। ছবি না দিলে শুধু Facebook-এ যাবে।</div>`}</div>
+ ${x?.fb?'':`<div class="acts" style="margin-top:8px"><button class="btn sm pri" type="button" data-a="apgo" data-v="1">${ic('send',14)} ${x?.ok?'আপডেট করে শিডিউল রাখো':'অনুমোদন দিয়ে শিডিউল করো'}</button><button class="btn sm gh" type="button" data-a="apgo" data-v="0">${x?.ok?'অনুমোদন তুলে নাও':'শুধু শিটে পাঠাও'}</button></div>`}</div>`}
+function apCard(){const a=AP();
+ if(!apReady())return`<section class="card mt"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>অটো-পোস্ট · Facebook + Instagram</h2></div><p class="sm mut">শিডিউল করা পোস্ট নির্ধারিত সময়ে নিজে থেকে পেজে যাবে, আর প্রকাশ হলে এখানে নিজে থেকেই “পোস্ট হয়েছে” হবে।</p><div class="acts"><button class="btn sm pri" data-a="apset">সংযোগ দাও</button></div></section>`;
+ const ps=S.posts.filter(p=>p.ap),err=ps.filter(p=>/❌/.test(p.ap.s||'')),sch=ps.filter(p=>p.ap.ok&&!p.ap.fb&&!/❌/.test(p.ap.s||'')).sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||''))),wait=ps.filter(p=>!p.ap.ok&&!p.ap.fb),ms=monthStart(),pub=ps.filter(p=>p.ap.fb&&ds(p.date)>=ms).length;
+ const when=a.last?new Date(a.last).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'এখনো হয়নি';
+ const row=p=>`<div class="row"><span class="dot" style="background:${/❌/.test(p.ap.s||'')?'var(--bad)':p.ap.ok?'var(--ok)':'var(--warn)'};border-radius:50%"></span><div class="tx"><button class="lt" data-a="postopen" data-id="${p.id}"><b>${esc(p.title||PT[p.type])}</b></button><div class="sm mut">${bnDate(p.date)}${p.time?' · '+esc(p.time):''} · ${esc(apState(p))}</div></div>${/❌/.test(p.ap.s||'')?`<button class="btn sm" data-a="apretry" data-id="${p.id}">আবার চেষ্টা</button>`:''}</div>`;
+ return`<section class="card mt"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>অটো-পোস্ট · Facebook + Instagram</h2><div class="acts">${!INCLAUDE&&a.url?`<button class="btn sm" data-a="aprun">${ic('play',13)} এখনই চেক</button>`:''}<button class="btn sm" data-a="apsync">${ic('cloud',13)} সিঙ্ক</button></div></div>
+ <div class="kpis" style="margin:4px 0 8px">${kpi('শিডিউলে',bn(sch.length)+'টা','সময় হলে নিজে থেকে যাবে',sch.length?1:0,'var(--ok)','clock')}${kpi('অনুমোদন বাকি',bn(wait.length)+'টা','শিটে আছে, টিক দেওয়া নেই',wait.length?1:0,'var(--warn)','bell')}${kpi('এই মাসে প্রকাশিত',bn(pub)+'টা','অটো-পোস্টে',Math.min(1,pub/30),'var(--clip)','send')}${kpi('সমস্যা',bn(err.length)+'টা',err.length?'নিচে কারণ দেখো':'সব ঠিক আছে',err.length?1:0,'var(--bad)','alert')}</div>
+ ${err.map(row).join('')}${sch.slice(0,5).map(row).join('')}${!err.length&&!sch.length?`<p class="sm mut">শিডিউলে কিছু নেই। পোস্ট খুলে “অনুমোদন দিয়ে শিডিউল করো” চাপো।</p>`:''}
+ <p class="sm mut" style="margin-top:8px">শেষ সিঙ্ক: ${esc(when)}${a.err?` · <span style="color:var(--bad)">${esc(a.err)}</span>`:''}</p></section>`}
+function apSettings(){const a=AP();return`<h3 style="margin-top:16px" id="set-ap">অটো-পোস্ট (Facebook + Instagram)</h3>
+ <p class="sm mut">“Qafila কনটেন্ট ক্যালেন্ডার” শিটের সাথে সংযোগ। ${INCLAUDE?'Claude-এর ভেতরে তোমার Google Sheets কানেক্টর দিয়ে চলে, প্রথমবার অনুমতি চাইবে।':'Claude-এর বাইরে চালাতে শিটের মেনু “🔗 Edit Flow অ্যাপের সাথে সংযোগ” থেকে Web App URL আর কী নিয়ে এখানে বসাও।'}</p>
+ <div class="fgrid" style="margin-top:8px"><label class="f">কোন চ্যানেলের পোস্ট শিটে যাবে<select name="apch">${S.channels.map(c=>`<option value="${c.id}"${c.id===a.ch?' selected':''}>${esc(c.n)}</option>`).join('')}</select></label><label class="f">Google Sheet (লিংক বা ID)<input name="apsheet" value="${esc(a.sheet||AP_SHEET)}"></label>
+ <label class="f">Web App URL${INCLAUDE?' (Claude-এর বাইরের জন্য)':''}<input name="apurl" type="url" value="${esc(a.url)}" placeholder="https://script.google.com/macros/s/.../exec"></label><label class="f">Web App কী<input name="apkey" type="password" autocomplete="off" value="${esc(a.key)}"></label></div>
+ <div class="acts" style="margin-top:8px"><button class="btn sm" type="button" data-a="aptest">${ic('ok',14)} সংযোগ পরীক্ষা</button></div>`}
+setTimeout(()=>{try{apAuto()}catch(e){}},4000);
+if(/[?&]eftest\b/.test(location.search))window.__ef={S:()=>S,openPost,openSettings,apSync,apSend,apForget,AP,persist,render,alerts};
 }
