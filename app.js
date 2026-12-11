@@ -841,7 +841,7 @@ $('#cmdl').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if
 $('#cmd').addEventListener('click',e=>{if(e.target.id==='cmd')closeCmd()});
 
 /* ================= routing & render ================= */
-const VIEWS=[['today','আজ','home',vToday,'প্রতিদিন'],['routine','রুটিন','routine',vRoutine,'প্রতিদিন'],['focus','ফোকাস','timer',vFocus,'প্রতিদিন'],['projects','প্রজেক্ট','kanban',vProjects,'ক্লায়েন্টের কাজ'],['content','কনটেন্ট','send',vContent,'ক্লায়েন্টের কাজ'],['tasks','কাজ','check',vTasks,'ক্লায়েন্টের কাজ'],['goals','লক্ষ্য','target',vGoals,'গ্রোথ'],['course','কোর্স','course',vCourse,'গ্রোথ'],['review','রিভিউ','chart',vReview,'গ্রোথ'],['tools','টুলস','tool',vTools,'রিসোর্স']];
+const VIEWS=[['today','আজ','home',vToday,'প্রতিদিন'],['routine','রুটিন','routine',vRoutine,'প্রতিদিন'],['focus','ফোকাস','timer',vFocus,'প্রতিদিন'],['projects','প্রজেক্ট','kanban',vProjects,'ক্লায়েন্টের কাজ'],['content','কনটেন্ট','send',vContent,'ক্লায়েন্টের কাজ'],['tasks','কাজ','check',vTasks,'ক্লায়েন্টের কাজ'],['adm','ভর্তি','inbox',vAdm,'আল হিকমাহ'],['goals','লক্ষ্য','target',vGoals,'গ্রোথ'],['course','কোর্স','course',vCourse,'গ্রোথ'],['review','রিভিউ','chart',vReview,'গ্রোথ'],['tools','টুলস','tool',vTools,'রিসোর্স']];
 let cur='today',lastView='';
 const go=id=>{if(location.hash!=='#'+id)location.hash=id;else route()};
 function route(){const h=location.hash.slice(1);cur=VIEWS.some(v=>v[0]===h)?h:'today';render()}
@@ -936,6 +936,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'chedit':openChannels();return;
  case 'apgo':{const f=b.closest('form');if(f){f.apgo.value=b.dataset.v;f.requestSubmit()}return}
  case 'apsync':apSync(true);return;
+ case 'admsrc':admSrc=+b.dataset.v;admLoad(false);render();return;
+ case 'admflt':admFlt=b.dataset.v;render();return;
+ case 'admload':admLoad(true);return;
+ case 'admv':admMark(id,'v');return;
+ case 'admc':admMark(id,'c');return;
+ case 'admopen':admOpen(id);return;
  case 'apstats':apStats(true);return;
  case 'csnow':csWait=false;csPull(true);return;
  case 'csrestore':csRestoreList();return;
@@ -1013,6 +1019,7 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)retu
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.g){gv[t.dataset.g]=t.value;const g=genOut();$('#g-tree').textContent=g.tree;$('#g-cmd').textContent=g.cmd;$('#g-file').textContent=g.file}
  if(t.id==='lsearch'){const q=t.value.trim().toLowerCase();$$('.libc').forEach(c=>c.hidden=!!q&&!c.dataset.q.includes(q))}
+ if(t.id==='admq'){admQ=t.value;const q=admQ.trim().toLowerCase();$$('.admr').forEach(c=>c.hidden=!!q&&!c.dataset.q.includes(q))}
  if(t.id==='psearch'){pq=t.value;const q=pq.trim().toLowerCase();$$('.pc').forEach(c=>c.hidden=!!q&&!c.dataset.q.includes(q))}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.mod){const m=C().modules.find(x=>x.id===d.dataset.mod);if(m&&m.open!==d.open){m.open=d.open;S.updatedAt=Date.now();dirty=true;saveLocal()}}},true);
 
@@ -1177,6 +1184,53 @@ function apSettings(){const a=AP();return`<h3 style="margin-top:16px" id="set-ap
  <label class="f">Web App URL${INCLAUDE?' (Claude-এর বাইরের জন্য)':''}<input name="apurl" type="url" value="${esc(a.url)}" placeholder="https://script.google.com/macros/s/.../exec"></label><label class="f">Web App কী<input name="apkey" type="password" autocomplete="off" value="${esc(a.key)}"></label></div>
  <div class="acts" style="margin-top:8px"><button class="btn sm" type="button" data-a="aptest">${ic('ok',14)} সংযোগ পরীক্ষা</button></div>`}
 setTimeout(()=>{try{apAuto()}catch(e){}},4000);
+/* ================= ভর্তি: আল হিকমাহ একাডেমী আর অনলাইন মাদরাসার আবেদন =================
+   আবেদনের তথ্য শুধু মেমরিতে থাকে (শিট থেকে প্রতিবার পড়া হয়)। এই অ্যাপে জমা থাকে শুধু “যাচাই করেছি” আর “ফোন করেছি” চিহ্ন। */
+const ADM_SRC=[{id:'1YfE412PzyL3o6mAvA90ZKy99DOUPwPI5QLTkEmNHSR8',n:'আল হিকমাহ একাডেমী'},{id:'1uRGroPIYrL8CQeyJGEc-ApcSOtVZZO8D8a0dquxuens',n:'অনলাইন মাদরাসা'}];
+const ADM_MON=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+var admSrc=0,admFlt='all',admQ='',admData={},admBusy={};
+const ADM=()=>S.adm&&typeof S.adm==='object'?S.adm:(S.adm={});
+function admParse(v){if(!v||!v.length)return[];const h=v[0].map(x=>String(x||'').trim()),f=t=>h.findIndex(x=>t(x));
+ const c={ts:f(x=>/^timestamp$/i.test(x)),name:f(x=>/^নাম/.test(x)),father:f(x=>/^পিতা/.test(x)),age:f(x=>/^বয়স/.test(x)),job:f(x=>/^পেশা/.test(x)),phone:f(x=>/মোবাইল/.test(x)),addr:f(x=>/বর্তমান ঠিকানা/.test(x)),home:f(x=>/স্থায়ী ঠিকানা/.test(x)),course:f(x=>/^কোর্স/.test(x)),via:f(x=>/মাধ্যমে/.test(x)),from:f(x=>/^যে নাম্বার/.test(x)),txn:f(x=>/ট্রানজেকশন/.test(x)),email:f(x=>/email/i.test(x))};
+ const mons=h.map((x,i)=>ADM_MON.includes(x)?i:-1).filter(i=>i>=0);
+ return v.slice(1).map(r=>{const g=i=>i>=0?String(r[i]??'').trim():'';const ts=g(c.ts);if(!ts)return null;
+  const m=ts.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/),d=m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)):null;
+  const txn=g(c.txn),t2=txn.replace(/[\s-]/g,''),bad=!txn?'ট্রানজেকশন আইডি নেই':/^(\+?88)?01\d{9}$/.test(t2)?'ট্রানজেকশন আইডির জায়গায় ফোন নাম্বার':'';
+  return{k:ts,d,name:g(c.name)||'(নাম নেই)',father:g(c.father),age:g(c.age),job:g(c.job),phone:g(c.phone),addr:g(c.addr),home:g(c.home),course:g(c.course).replace(/\s*\(.*\)\s*$/,''),courseFull:g(c.course),via:g(c.via).replace(/\s*\(.*\)\s*$/,''),from:g(c.from),txn,bad,email:g(c.email),fees:mons.map(i=>[h[i],g(i)]).filter(x=>x[1])}}).filter(Boolean).sort((a,b)=>(b.d||0)-(a.d||0))}
+async function admLoad(manual){const src=ADM_SRC[admSrc],id=src.id,o=admData[id];if(admBusy[id])return;if(!manual&&o&&Date.now()-o.at<10*60e3)return;
+ const b=await apBack();if(!b){admData[id]={at:0,err:INCLAUDE?'Google Sheets কানেক্টর পাওয়া যায়নি':'সেটিংসে অটো-পোস্টের Web App URL আর কী দিলে এখানে আবেদন দেখা যাবে',rows:o?.rows||[]};if(cur==='adm')render();return}
+ admBusy[id]=true;if(manual)toast('আবেদন আনা হচ্ছে…');
+ try{const v=b==='mcp'?((await apCall('get_values',{spreadsheetId:id,range:'A1:AZ3000'}))?.values||[]):((await apWeb('adm_read',{id})).values||[]);
+  admData[id]={at:Date.now(),err:'',rows:admParse(v)};if(manual)toast(`${src.n}: ${bn(admData[id].rows.length)}টা আবেদন`)}
+ catch(e){const m=apErrMsg(e);admData[id]={at:0,err:/অজানা কাজ/.test(m)?'শিটের স্ক্রিপ্ট এখনো আপডেট হয়নি — Web App-এর নতুন ভার্সন ডেপ্লয় দরকার':m,rows:o?.rows||[]};if(manual)toast('আনা যায়নি: '+admData[id].err)}
+ finally{admBusy[id]=false;if(cur==='adm'&&$('#ov').hidden)render()}}
+const admKey=(i,k)=>ADM_SRC[i].id.slice(0,6)+'|'+k;
+function admMark(key,f){const A=ADM(),x=A[key]||(A[key]={});if(f==='v')x.v=x.v?0:Date.now();else x.c=x.c?0:Date.now();if(!x.v&&!x.c&&!x.n)delete A[key];persist();if($('#ov').hidden)render();else{const r=admFind(key);if(r)admOpen(key)}}
+function admFind(key){const i=ADM_SRC.findIndex(s=>key.startsWith(s.id.slice(0,6)+'|'));if(i<0)return null;const k=key.slice(key.indexOf('|')+1);return(admData[ADM_SRC[i].id]?.rows||[]).find(r=>r.k===k)}
+const admDate=d=>d?d.toLocaleDateString('bn-BD',{day:'numeric',month:'short',year:'numeric'}):'';
+const admTel=p=>{const d=String(p).replace(/[^\d+]/g,'');return d};
+const admWa=p=>{let d=String(p).replace(/\D/g,'');if(/^01\d{9}$/.test(d))d='88'+d;return d.length>=10?'https://wa.me/'+d:''};
+function admOpen(key){const r=admFind(key);if(!r)return;const x=ADM()[key]||{},wa=admWa(r.phone),L=(l,v)=>v?`<div class="row"><div class="tx"><span class="sm mut">${l}</span><div>${esc(v)}</div></div></div>`:'';
+ modal(`<h2>${esc(r.name)}</h2><p class="sm mut">${admDate(r.d)} · ${esc(ADM_SRC.find(s=>key.startsWith(s.id.slice(0,6)))?.n||'')}</p>
+ ${r.bad?`<p class="chip warn">${esc(r.bad)}</p>`:''}
+ <div class="list">${L('কোর্স',r.courseFull)}${L('পিতার নাম',r.father)}${L('বয়স',r.age)}${L('পেশা',r.job)}${L('মোবাইল',r.phone)}${L('বর্তমান ঠিকানা',r.addr)}${L('স্থায়ী ঠিকানা',r.home)}${L('টাকা পাঠিয়েছেন',[r.via,r.from&&('নাম্বার '+r.from)].filter(Boolean).join(' · '))}${L('ট্রানজেকশন আইডি',r.txn)}${r.fees.length?L('মাসিক ফি',r.fees.map(([m,v])=>m+' '+v).join(' · ')):''}</div>
+ <div class="fbtns"><button class="btn${x.v?'':' pri'}" data-a="admv" data-id="${esc(key)}">${ic('ok',14)} ${x.v?'যাচাই তুলে দাও':'পেমেন্ট যাচাই করেছি'}</button><button class="btn" data-a="admc" data-id="${esc(key)}">${ic('bell',14)} ${x.c?'ফোনের চিহ্ন তুলে দাও':'ফোন করেছি'}</button>
+ ${r.phone?`<a class="btn" href="tel:${esc(admTel(r.phone))}">কল</a>`:''}${wa?`<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`)}
+function vAdm(){const src=ADM_SRC[admSrc],o=admData[src.id];if(!o||(!o.at&&!o.err))setTimeout(()=>admLoad(false),0);
+ const rows=o?.rows||[],A=ADM(),st=r=>A[admKey(admSrc,r.k)]||{},m30=Date.now()-30*DAY;
+ const nNew=rows.filter(r=>r.d&&r.d>=m30).length,nPend=rows.filter(r=>!st(r).v).length,nBad=rows.filter(r=>r.bad&&!st(r).v).length,nCall=rows.filter(r=>!st(r).c).length;
+ const F={all:['সব',()=>true],pend:['যাচাই বাকি',r=>!st(r).v],new:['নতুন (৩০ দিন)',r=>r.d&&r.d>=m30],call:['ফোন বাকি',r=>!st(r).c]},L=rows.filter(F[admFlt]?.[1]||F.all[1]);
+ const head=`<div class="pg-h"><div><h1>ভর্তি</h1><div class="sub">আল হিকমাহর দুই ফর্মের আবেদন এক জায়গায়। পেমেন্ট যাচাই আর কাকে ফোন করা হয়েছে, এখানে টিক দিয়ে রাখো।</div></div>
+ <div class="acts"><div class="seg" role="tablist">${ADM_SRC.map((x,i)=>`<button role="tab" data-a="admsrc" data-v="${i}" aria-pressed="${i===admSrc}">${esc(x.n)}</button>`).join('')}</div><button class="btn" data-a="admload">${ic('cloud',15)} রিফ্রেশ</button></div></div>
+ <div class="kpis">${kpi('মোট আবেদন',bn(rows.length),esc(src.n),rows.length?1:0,'var(--clip)','inbox')}${kpi('নতুন আবেদন',bn(nNew),'শেষ ৩০ দিনে',rows.length?nNew/rows.length:0,'var(--acc)','clock')}${kpi('পেমেন্ট যাচাই বাকি',bn(nPend),nBad?`${bn(nBad)}টায় ট্রানজেকশন আইডিতে সমস্যা`:'টিক দিলে এখান থেকে কমবে',rows.length?nPend/rows.length:0,nBad?'var(--warn)':'var(--ok)','money')}${kpi('ফোন বাকি',bn(nCall),'যাদের এখনো ফোন করা হয়নি',rows.length?nCall/rows.length:0,'var(--ok)','bell')}</div>`;
+ const busy=admBusy[src.id],err=o?.err;
+ const list=L.map(r=>{const key=admKey(admSrc,r.k),x=st(r),q=[r.name,r.phone,r.course,r.txn].join(' ').toLowerCase();
+  return`<div class="row admr" data-q="${esc(q)}"><span class="dot" style="background:${x.v?'var(--ok)':r.bad?'var(--warn)':'var(--mut)'};border-radius:50%"></span><div class="tx"><button class="lt" data-a="admopen" data-id="${esc(key)}"><b>${esc(r.name)}</b></button><div class="sm mut">${admDate(r.d)}${r.course?' · '+esc(r.course):''}${r.via?' · '+esc(r.via):''}${r.fees.length?' · ফি: '+esc(r.fees.map(f=>f[0]).join(', ')):''}</div>${r.bad&&!x.v?`<div class="sm" style="color:var(--warn)">${esc(r.bad)}</div>`:''}</div>
+  <div class="ra"><button class="btn sm${x.v?' pri':''}" data-a="admv" data-id="${esc(key)}" aria-pressed="${!!x.v}" title="পেমেন্ট যাচাই">${ic('ok',13)} ${x.v?'যাচাই হয়েছে':'যাচাই'}</button><button class="btn sm${x.c?' pri':''}" data-a="admc" data-id="${esc(key)}" aria-pressed="${!!x.c}" title="ফোন করা হয়েছে">${ic('bell',13)} ${x.c?'ফোন হয়েছে':'ফোন'}</button></div></div>`}).join('');
+ return head+`<section class="card"><div class="ch"><div class="seg" role="tablist">${Object.entries(F).map(([k,[n,f]])=>`<button role="tab" data-a="admflt" data-v="${k}" aria-pressed="${k===admFlt}">${n} <span class="mut">${bn(rows.filter(f).length)}</span></button>`).join('')}</div><input id="admq" placeholder="নাম, ফোন বা কোর্স খোঁজো" value="${esc(admQ)}" style="max-width:260px" aria-label="আবেদন খোঁজো"></div>
+ ${err?`<p class="sm" style="color:var(--warn)">${esc(err)}</p>`:''}
+ ${busy&&!rows.length?empty('inbox','আবেদন আনা হচ্ছে…'):list?`<div class="list">${list}</div>`:empty('inbox',rows.length?'এই তালিকায় কেউ নেই।':err?'আবেদন দেখানো যাচ্ছে না।':'এখনো কোনো আবেদন নেই।')}
+ ${o?.at?`<p class="sm mut" style="margin-top:8px">শেষ আনা হয়েছে: ${esc(new Date(o.at).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'}))} · আবেদনের তথ্য শুধু দেখার জন্য আনা হয়, এই অ্যাপে জমা থাকে না।</p>`:''}</section>`}
 /* ================= পোস্টের ফলাফল (Claude-এর বাইরে, শিটের Web App দিয়ে Facebook/Instagram থেকে) ================= */
 var apStatAt=0;
 const apFbId=u=>{const m=String(u||'').match(/^https:\/\/www\.facebook\.com\/(\d+(?:_\d+)?)(?:[\/?#]|$)/);return m?m[1]:''};
@@ -1256,5 +1310,5 @@ setTimeout(()=>{try{csPull(false)}catch(e){}},2500);
 document.addEventListener('visibilitychange',()=>{try{if(!document.hidden)csPull(false);else if(csOn()&&csDirty()){clearTimeout(csT);csPush(false)}}catch(e){}});
 addEventListener('online',()=>{try{csPull(false)}catch(e){}});
 setInterval(()=>{try{if(!document.hidden)csPull(false)}catch(e){}},3*60e3);
-if(/[?&]eftest\b/.test(location.search))window.__ef={S:()=>S,openPost,openSettings,apSync,apSend,apForget,AP,persist,render,alerts,apStats,csPull,csPush,csMeta,csDirty,csHash,csRestoreList,csRestore,setS:o=>{S=o}};
+if(/[?&]eftest\b/.test(location.search))window.__ef={admLoad,admParse,admMark,go,S:()=>S,openPost,openSettings,apSync,apSend,apForget,AP,persist,render,alerts,apStats,csPull,csPush,csMeta,csDirty,csHash,csRestoreList,csRestore,setS:o=>{S=o}};
 }
