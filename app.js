@@ -151,11 +151,11 @@ let S=(()=>{try{const j=localStorage.getItem(LS);if(j)return fix(JSON.parse(j))}
 /* ================= storage & sync (offline-first) ================= */
 let ref=null,saving=false,again=false,qt=0,cloud=false,dirty=(()=>{try{return localStorage.getItem(LS+'.dirty')==='1'}catch(e){return false}})();
 function syncUI(state,text){const s=$('#sync');s.className='sync '+state;$('#synct').textContent=text;$('#syncw').title=text}
-function status(){if(!INCLAUDE)return navigator.onLine?syncUI('','এই ডিভাইসে সেভড'+(swOK?' · অফলাইন রেডি':'')):syncUI('off','অফলাইন · সব এই ডিভাইসে সেভড');
+function status(){if(!INCLAUDE){try{if(csOn())return csStatus()}catch(e){}return navigator.onLine?syncUI('','এই ডিভাইসে সেভড'+(swOK?' · অফলাইন রেডি':'')):syncUI('off','অফলাইন · সব এই ডিভাইসে সেভড')}
  if(!navigator.onLine)return syncUI('off',dirty?'অফলাইন · এই ডিভাইসে সেভড, নেট এলে সিঙ্ক হবে':'অফলাইন · এই ডিভাইসে সেভড');
  if(!cloud)return syncUI('off','এই ডিভাইসে সেভড');if(saving||dirty)return syncUI('wait','সিঙ্ক হচ্ছে…');syncUI('','ক্লাউডে সিঙ্কড')}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LS+'.dirty',dirty?'1':'0')}catch(e){}}
-function persist(){S.updatedAt=Date.now();dirty=true;saveLocal();status();clearTimeout(qt);qt=setTimeout(push,800)}
+function persist(){S.updatedAt=Date.now();dirty=true;saveLocal();status();clearTimeout(qt);qt=setTimeout(push,800);try{csQueue()}catch(e){}}
 function prune(){const lim=Date.now()-240*DAY;S.sessions=S.sessions.filter(x=>x.t>lim);while(JSON.stringify(S).length>235000&&S.sessions.length>50)S.sessions.splice(0,50)}
 async function push(){if(!ref||!navigator.onLine){status();return}if(saving){again=true;return}saving=true;status();
  try{prune();await ref.set(JSON.parse(JSON.stringify(S)));dirty=false;saveLocal()}catch(e){if(e?.code==='quota_exceeded')toast('ক্লাউড স্টোরেজ ভরে গেছে। পুরনো ডেটা কমাও বা ব্যাকআপ নাও।');clearTimeout(qt);qt=setTimeout(push,30000)}
@@ -792,7 +792,8 @@ function openSettings(sec){const s=S.set,c=C();
  <h3 style="margin-top:20px">Mac অ্যাপ</h3>${inApp?`<p class="sm mut">মেনু বারে টাইমার, নোটিফিকেশন আর অফলাইন ব্যাকআপ।</p><div class="acts"><button class="btn sm" data-a="perm">মেনু বার ও নোটিফিকেশন চালু করো</button><button class="btn sm" data-a="permman">অনুমতি দেখো</button></div>
   <label class="chk" style="margin-top:10px"><input type="checkbox" data-f="macbk" ${s.macBackup?'checked':''}> প্রতিদিন Mac-এ ব্যাকআপ রাখো (Documents › Edit Flow Backups, শেষ ৩০টা)</label><div class="acts"><button class="btn sm" data-a="bknow">এখনই Mac-এ ব্যাকআপ</button><button class="btn sm gh" data-a="bkrestore">Mac ব্যাকআপ থেকে ফেরত আনো</button></div>${s.lastBackup?`<p class="sm mut">শেষ ব্যাকআপ: ${bnDate(s.lastBackup)}</p>`:''}`
   :INCLAUDE?`<p class="sm mut">Claude ডেস্কটপ অ্যাপে এই পেজ খুলে বাম পাশের “অ্যাপ হিসেবে ইনস্টল” চাপলে নিজের উইন্ডো, Dock আইকন, মেনু বারে টাইমার, নোটিফিকেশন আর Mac-এ অটো ব্যাকআপ পাবে।</p>`:`<p class="sm mut">${STANDALONE_UI()?'অ্যাপ হিসেবে চলছে।':'ব্রাউজার থেকে অ্যাপ হিসেবে ইনস্টল করলে নিজের উইন্ডো আর Dock আইকন পাবে।'} নোটিফিকেশন: ${'Notification' in window?({granted:'চালু',denied:'বন্ধ (ব্রাউজার সেটিংস থেকে চালু করো)',default:'এখনো অনুমতি দাওনি'})[Notification.permission]:'সমর্থিত নয়'}।</p><div class="acts">${STANDALONE_UI()?'':`<button class="btn sm" data-a="install">${ic('down',14)} ইনস্টল করো</button>`}${'Notification' in window&&Notification.permission==='default'?`<button class="btn sm" data-a="wnotif">নোটিফিকেশন চালু করো</button>`:''}</div>`}
- <h3 style="margin-top:20px">ডেটা</h3><p class="sm mut">${INCLAUDE?'সব কিছু আগে এই ডিভাইসে সেভ হয়, তাই ইন্টারনেট ছাড়াও কাজ চলে। নেট এলে তোমার Claude অ্যাকাউন্টে সিঙ্ক হয়, যা শুধু তুমি দেখতে পাও।':`সব ডেটা এই ডিভাইসেই থাকে, কোনো সার্ভারে যায় না। অন্য ডিভাইসে নিতে বা নিরাপদ রাখতে ব্যাকআপ ফাইল ডাউনলোড করে iCloud Drive-এ রাখো।${S.set.lastExport?` শেষ ব্যাকআপ: ${bnDate(S.set.lastExport)}।`:''}`}</p>
+ ${INCLAUDE?'':csSettings()}
+ <h3 style="margin-top:20px">ডেটা</h3><p class="sm mut">${INCLAUDE?'সব কিছু আগে এই ডিভাইসে সেভ হয়, তাই ইন্টারনেট ছাড়াও কাজ চলে। নেট এলে তোমার Claude অ্যাকাউন্টে সিঙ্ক হয়, যা শুধু তুমি দেখতে পাও।':`${S.set.csync&&AP().url?'সব ডেটা এই ডিভাইসে থাকে, আর অনলাইন সিঙ্ক চালু থাকায় তোমার Google শিটেও জমা থাকে। চাইলে বাড়তি নিরাপত্তার জন্য ব্যাকআপ ফাইলও রাখতে পারো।':'সব ডেটা এই ডিভাইসেই থাকে, কোনো সার্ভারে যায় না। অন্য ডিভাইসে নিতে বা নিরাপদ রাখতে উপরের অনলাইন সিঙ্ক চালু করো, অথবা ব্যাকআপ ফাইল ডাউনলোড করে iCloud Drive-এ রাখো।'}${S.set.lastExport?` শেষ ব্যাকআপ: ${bnDate(S.set.lastExport)}।`:''}`}</p>
  <div class="acts">${INCLAUDE?'':`<button class="btn sm" data-a="dlbk">${ic('down',14)} ব্যাকআপ ফাইল ডাউনলোড</button>`}<button class="btn sm" data-a="impfile">${ic('file',14)} ব্যাকআপ ফাইল থেকে ফেরত আনো</button><input type="file" id="impfile" accept=".json,application/json" data-f="impfile" hidden><button class="btn sm" data-a="export">${ic('copy',14)} JSON কপি</button><button class="btn sm gh" data-a="import">JSON পেস্ট করে ফেরত আনো</button><button class="btn sm gh" data-a="wipe">${ic('trash',14)} সব মুছে নতুন শুরু</button></div>`,true);
  if(sec==='course')setTimeout(()=>$('#set-course')?.scrollIntoView({block:'start'}),60);if(sec==='ap')setTimeout(()=>$('#set-ap')?.scrollIntoView({block:'start'}),60)}
 function openOnb(){const c=C();
@@ -935,6 +936,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'chedit':openChannels();return;
  case 'apgo':{const f=b.closest('form');if(f){f.apgo.value=b.dataset.v;f.requestSubmit()}return}
  case 'apsync':apSync(true);return;
+ case 'apstats':apStats(true);return;
+ case 'csnow':csWait=false;csPull(true);return;
+ case 'csrestore':csRestoreList();return;
+ case 'csrs':csRestore(id);return;
+ case 'cskeepr':csChoose(true);return;
+ case 'cskeepl':csChoose(false);return;
  case 'aprun':apRun();return;
  case 'aptest':apTest(b.closest('form'));return;
  case 'apretry':{const p=S.posts.find(x=>x.id===id);if(p)apSend(p,true);return}
@@ -1000,6 +1007,7 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)retu
  case 'wr':{const r=S.reviews[t.dataset.wk]||(S.reviews[t.dataset.wk]={});r[t.dataset.k]=t.value;persist();return}
  case 'impfile':if(t.files?.[0])readBackupFile(t.files[0]);t.value='';return;
  case 'macbk':S.set.macBackup=t.checked;persist();if(t.checked)macBackup(true);return;
+ case 'csync':S.set.csync=t.checked;persist();if(t.checked){csWait=false;toast('অনলাইন সিঙ্ক চালু হচ্ছে…');setTimeout(()=>csPull(true),300)}else status();return;
  default:return}
  persist();render()});
 document.addEventListener('input',e=>{const t=e.target;
@@ -1127,7 +1135,7 @@ async function apSync(manual){if(apBusy)return;apBusy=true;const a=AP();a.try=Da
    const was=p.st;apApply(p,r);if(was<3&&p.st===3)done++;seen.add(p.id)}
   for(const p of S.posts)if(p.ap&&!seen.has(p.id))delete p.ap;
   for(const[row,id]of tags)await apWrite(`${apCol(M.I.id+1)}${row}`,[[id]]);
-  a.last=Date.now();a.err='';persist();render();if(manual)toast(`সিঙ্ক হয়েছে${imp?` · শিট থেকে ${bn(imp)}টা পোস্ট এল`:''}${done?` · ${bn(done)}টা প্রকাশিত`:''}`)}
+  a.last=Date.now();a.err='';persist();render();if(!INCLAUDE)setTimeout(()=>apStats(false),900);if(manual)toast(`সিঙ্ক হয়েছে${imp?` · শিট থেকে ${bn(imp)}টা পোস্ট এল`:''}${done?` · ${bn(done)}টা প্রকাশিত`:''}`)}
  catch(e){a.err=apErrMsg(e);persist();render();if(manual)toast('সিঙ্ক হয়নি: '+a.err)}
  finally{apBusy=false}}
 function apAuto(){if(!apReady()||apBusy||!navigator.onLine)return;if(Date.now()-(AP().try||0)<5*60e3)return;AP().try=Date.now();setTimeout(()=>apSync(false),600)}
@@ -1148,7 +1156,7 @@ async function apRun(){try{toast('শিট এখনই চেক করছে�
 async function apTest(f){const a=AP();if(f){const sid=String(f.apsheet?.value||'').trim(),m=sid.match(/\/d\/([\w-]{20,})/);a.sheet=(m?m[1]:sid)||AP_SHEET;a.url=String(f.apurl?.value||'').trim();a.key=String(f.apkey?.value||'').trim();if(f.apch)a.ch=f.apch.value}
  try{toast('সংযোগ পরীক্ষা হচ্ছে…');const M=await apLoad();a.err='';persist();toast(`সংযোগ ঠিক আছে ✅ · শিটে ${bn(M.rows.length)}টা পোস্ট${(await apBack())==='mcp'?' · Google Sheets কানেক্টর দিয়ে':' · Web App দিয়ে'}`)}catch(e){a.err=apErrMsg(e);persist();toast('সংযোগ হয়নি: '+a.err)}}
 function apMark(p){if(!p.ap||p.ap.fb)return'';return/❌/.test(p.ap.s||'')?'⚠️ ':p.ap.ok?'⏰ ':'📤 '}
-function apState(p){const x=p.ap;if(!x)return'';if(x.fb)return'প্রকাশিত ✅';if(/❌/.test(x.s||''))return x.s;if(x.s)return x.s;return x.ok?'⏰ শিডিউলে আছে — নির্ধারিত সময়ে যাবে':'📤 শিটে আছে, অনুমোদন বাকি'}
+function apState(p){const x=p.ap;if(!x)return'';if(x.fb)return'প্রকাশিত ✅'+(p.stat?' · '+apStatLine(p):'');if(/❌/.test(x.s||''))return x.s;if(x.s)return x.s;return x.ok?'⏰ শিডিউলে আছে — নির্ধারিত সময়ে যাবে':'📤 শিটে আছে, অনুমোদন বাকি'}
 const apA=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
 function apPostBox(p){if(!apReady())return`<div class="apbox"><span class="sm mut">${ic('send',14)} Facebook + Instagram-এ অটো-পোস্ট চালু করতে <button class="lt" type="button" data-a="apset">সেটিংসে সংযোগ দাও</button>।</span></div>`;
  const x=p?.ap;return`<div class="apbox"><div class="sm"><b>অটো-পোস্ট (Facebook + Instagram)</b>${x?`<div class="mut" style="margin-top:2px">${esc(apState(p))}${x.fb?` · ${apA(x.fb,'Facebook')}${x.ig?' · '+apA(x.ig,'Instagram'):''}`:''}</div>`:`<div class="mut" style="margin-top:2px">ক্যাপশন, ছবি আর সময় দিয়ে শিডিউল করো। ছবি না দিলে শুধু Facebook-এ যাবে।</div>`}</div>
@@ -1158,9 +1166,10 @@ function apCard(){const a=AP();
  const ps=S.posts.filter(p=>p.ap),err=ps.filter(p=>/❌/.test(p.ap.s||'')),sch=ps.filter(p=>p.ap.ok&&!p.ap.fb&&!/❌/.test(p.ap.s||'')).sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||''))),wait=ps.filter(p=>!p.ap.ok&&!p.ap.fb),ms=monthStart(),pub=ps.filter(p=>p.ap.fb&&ds(p.date)>=ms).length;
  const when=a.last?new Date(a.last).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'এখনো হয়নি';
  const row=p=>`<div class="row"><span class="dot" style="background:${/❌/.test(p.ap.s||'')?'var(--bad)':p.ap.ok?'var(--ok)':'var(--warn)'};border-radius:50%"></span><div class="tx"><button class="lt" data-a="postopen" data-id="${p.id}"><b>${esc(p.title||PT[p.type])}</b></button><div class="sm mut">${bnDate(p.date)}${p.time?' · '+esc(p.time):''} · ${esc(apState(p))}</div></div>${/❌/.test(p.ap.s||'')?`<button class="btn sm" data-a="apretry" data-id="${p.id}">আবার চেষ্টা</button>`:''}</div>`;
- return`<section class="card mt"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>অটো-পোস্ট · Facebook + Instagram</h2><div class="acts">${!INCLAUDE&&a.url?`<button class="btn sm" data-a="aprun">${ic('play',13)} এখনই চেক</button>`:''}<button class="btn sm" data-a="apsync">${ic('cloud',13)} সিঙ্ক</button></div></div>
+ return`<section class="card mt"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>অটো-পোস্ট · Facebook + Instagram</h2><div class="acts">${!INCLAUDE&&a.url?`<button class="btn sm" data-a="aprun">${ic('play',13)} এখনই চেক</button><button class="btn sm" data-a="apstats">${ic('chart',13)} ফলাফল</button>`:''}<button class="btn sm" data-a="apsync">${ic('cloud',13)} সিঙ্ক</button></div></div>
  <div class="kpis" style="margin:4px 0 8px">${kpi('শিডিউলে',bn(sch.length)+'টা','সময় হলে নিজে থেকে যাবে',sch.length?1:0,'var(--ok)','clock')}${kpi('অনুমোদন বাকি',bn(wait.length)+'টা','শিটে আছে, টিক দেওয়া নেই',wait.length?1:0,'var(--warn)','bell')}${kpi('এই মাসে প্রকাশিত',bn(pub)+'টা','অটো-পোস্টে',Math.min(1,pub/30),'var(--clip)','send')}${kpi('সমস্যা',bn(err.length)+'টা',err.length?'নিচে কারণ দেখো':'সব ঠিক আছে',err.length?1:0,'var(--bad)','alert')}</div>
  ${err.map(row).join('')}${sch.slice(0,5).map(row).join('')}${!err.length&&!sch.length?`<p class="sm mut">শিডিউলে কিছু নেই। পোস্ট খুলে “অনুমোদন দিয়ে শিডিউল করো” চাপো।</p>`:''}
+ ${apResults(ps)}
  <p class="sm mut" style="margin-top:8px">শেষ সিঙ্ক: ${esc(when)}${a.err?` · <span style="color:var(--bad)">${esc(a.err)}</span>`:''}</p></section>`}
 function apSettings(){const a=AP();return`<h3 style="margin-top:16px" id="set-ap">অটো-পোস্ট (Facebook + Instagram)</h3>
  <p class="sm mut">“Qafila কনটেন্ট ক্যালেন্ডার” শিটের সাথে সংযোগ। ${INCLAUDE?'Claude-এর ভেতরে তোমার Google Sheets কানেক্টর দিয়ে চলে, প্রথমবার অনুমতি চাইবে।':'Claude-এর বাইরে চালাতে শিটের মেনু “🔗 Edit Flow অ্যাপের সাথে সংযোগ” থেকে Web App URL আর কী নিয়ে এখানে বসাও।'}</p>
@@ -1168,5 +1177,84 @@ function apSettings(){const a=AP();return`<h3 style="margin-top:16px" id="set-ap
  <label class="f">Web App URL${INCLAUDE?' (Claude-এর বাইরের জন্য)':''}<input name="apurl" type="url" value="${esc(a.url)}" placeholder="https://script.google.com/macros/s/.../exec"></label><label class="f">Web App কী<input name="apkey" type="password" autocomplete="off" value="${esc(a.key)}"></label></div>
  <div class="acts" style="margin-top:8px"><button class="btn sm" type="button" data-a="aptest">${ic('ok',14)} সংযোগ পরীক্ষা</button></div>`}
 setTimeout(()=>{try{apAuto()}catch(e){}},4000);
-if(/[?&]eftest\b/.test(location.search))window.__ef={S:()=>S,openPost,openSettings,apSync,apSend,apForget,AP,persist,render,alerts};
+/* ================= পোস্টের ফলাফল (Claude-এর বাইরে, শিটের Web App দিয়ে Facebook/Instagram থেকে) ================= */
+var apStatAt=0;
+const apFbId=u=>{const m=String(u||'').match(/^https:\/\/www\.facebook\.com\/(\d+(?:_\d+)?)(?:[\/?#]|$)/);return m?m[1]:''};
+function apStatLine(p){const s=p.stat;if(!s)return'';const a=[`রিঅ্যাকশন ${bn(s.r)}`,`কমেন্ট ${bn(s.c)}`];if(s.s)a.push(`শেয়ার ${bn(s.s)}`);if(p.ap?.ig)a.push(`IG লাইক ${bn(s.l)}`+(s.ic?`, কমেন্ট ${bn(s.ic)}`:''));return a.join(' · ')}
+async function apStats(manual){if(INCLAUDE||!(AP().url&&AP().key)||!navigator.onLine)return;if(!manual&&Date.now()-apStatAt<30*60e3)return;apStatAt=Date.now();
+ const lim=dk(new Date(Date.now()-60*DAY)),ps=S.posts.filter(p=>p.ap?.fb&&p.date>=lim);
+ const fb=[...new Set(ps.map(p=>apFbId(p.ap.fb)).filter(Boolean))].slice(0,40),ig=[...new Set(ps.map(p=>p.ap.ig).filter(Boolean))];
+ if(!fb.length&&!ig.length){if(manual)toast('ফলাফল দেখানোর মতো প্রকাশিত পোস্ট এখনো নেই');return}
+ if(manual)toast('পোস্টের ফলাফল আনা হচ্ছে…');
+ try{const j=await apWeb('stats',{fb,ig});let n=0;
+  for(const p of ps){const f=j.fb?.[apFbId(p.ap.fb)],ok=f&&!f.err,g=p.ap.ig?j.ig?.[p.ap.ig]:null,o=p.stat||{};if(!ok&&!g)continue;
+   p.stat={r:ok?f.r:(o.r||0),c:ok?f.c:(o.c||0),s:ok?f.s:(o.s||0),l:g?g.l:(o.l||0),ic:g?g.c:(o.ic||0),at:Date.now()};p.eng=p.stat.r+p.stat.c+p.stat.s+p.stat.l+p.stat.ic;n++}
+  saveLocal();if($('#ov').hidden)render();if(manual)toast(n?`${bn(n)}টা পোস্টের ফলাফল আপডেট হয়েছে`:`ফলাফল পাওয়া যায়নি${j.igErr?' · '+j.igErr:''}`)}
+ catch(e){if(manual)toast('ফলাফল আনা যায়নি: '+apErrMsg(e))}}
+function apResults(ps){if(INCLAUDE||!AP().url)return'';const lim=dk(new Date(Date.now()-30*DAY)),L=ps.filter(p=>p.ap.fb&&p.date>=lim).sort((x,y)=>(y.stat?(y.eng||0):-1)-(x.stat?(x.eng||0):-1)||y.date.localeCompare(x.date)).slice(0,5);if(!L.length)return'';
+ return`<h3 style="margin-top:14px">সাম্প্রতিক পোস্টের ফলাফল <small class="mut">শেষ ৩০ দিন · বেশি সাড়া পাওয়া আগে</small></h3>${L.map(p=>`<div class="row"><span class="dot" style="background:var(--clip);border-radius:50%"></span><div class="tx"><button class="lt" data-a="postopen" data-id="${p.id}"><b>${esc(p.title||PT[p.type])}</b></button><div class="sm mut">${bnDate(p.date)} · ${p.stat?esc(apStatLine(p)):'ফলাফল এখনো আনা হয়নি'}</div></div>${apA(p.ap.fb,'দেখো')}</div>`).join('')}`}
+
+/* ================= অনলাইন সিঙ্ক + অটো-ব্যাকআপ (Claude-এর বাইরে, Qafila শিটের লুকোনো ট্যাবে) =================
+   Claude-এর ভেতরে ডেটা আগে থেকেই Claude অ্যাকাউন্টে সিঙ্ক হয়, তাই এটা শুধু GitHub ভার্সনের জন্য। */
+var csT=0,csBusy=false,csErr='',csPend=false,csWait=false;
+function csMeta(){try{return JSON.parse(localStorage.getItem(LS+'.cs')||'{}')}catch(e){return{}}}
+function csSave(m){try{localStorage.setItem(LS+'.cs',JSON.stringify(m))}catch(e){}}
+function csOn(){return!INCLAUDE&&!!S.set.csync&&!!(AP().url&&AP().key)}
+function csDev(){const u=navigator.userAgent;return/iPad/.test(u)?'iPad':/iPhone/.test(u)?'iPhone':/Android/i.test(u)?'Android ফোন':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'কম্পিউটার'}
+function csHash(o){const st=o.set||{},ap=st.ap;
+ const s=JSON.stringify(o,function(k,v){if(this===o&&k==='updatedAt')return;if(this===ap&&(k==='try'||k==='last'||k==='err'))return;if(this===st&&(k==='lastBackup'||k==='lastExport'))return;if((k==='stat'||k==='eng')&&this&&this.stat&&this.cap!==undefined)return;return v});
+ let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+':'+s.length}
+function csDirty(){return csHash(S)!==csMeta().h}
+function csFresh(){return!!S.demo||(!S.projects.length&&!S.posts.length&&!S.tasks.length)}
+function csStatus(){if(!navigator.onLine)return syncUI('off','অফলাইন · এই ডিভাইসে সেভড, নেট এলে সিঙ্ক হবে');if(csWait)return syncUI('off','সিঙ্ক থেমে আছে · কোনটা রাখবে বেছে দাও');
+ if(csErr)return syncUI('off','অনলাইন সিঙ্ক হয়নি · '+csErr);if(csBusy)return syncUI('wait','সিঙ্ক হচ্ছে…');return syncUI('','অনলাইনে সিঙ্কড'+(swOK?' · অফলাইন রেডি':''))}
+function csQueue(){if(!csOn()||csWait)return;clearTimeout(csT);csT=setTimeout(()=>csPush(false),4000)}
+function csKeep(){return{url:AP().url,key:AP().key,timer:S.timer?.run?S.timer:null}}
+function csKeepApply(k){const a=AP();if(!a.url&&k.url){a.url=k.url;a.key=k.key}if(k.timer)S.timer=k.timer}
+async function csPush(force){if(!csOn()||!navigator.onLine||(csWait&&!force))return;if(csBusy){csPend=true;return}
+ const m=csMeta(),h=csHash(S);if(!force&&h===m.h)return;csBusy=true;status();let conf=null;
+ try{const j=await apWeb('state_put',{data:JSON.stringify(S),ts:S.updatedAt||Date.now(),base:m.base||0,device:csDev(),force:!!force});
+  if(j.conflict)conf=j;else{csSave({base:j.ts,h,at:Date.now()});csErr=''}}
+ catch(e){csErr=apErrMsg(e)}
+ finally{csBusy=false;status()}
+ if(conf)return csAsk(conf);if(csPend){csPend=false;csQueue()}}
+async function csPull(manual){if(!csOn()||!navigator.onLine||csBusy||csWait){if(manual&&!csOn())toast('আগে অটো-পোস্টের Web App সংযোগ দিয়ে অনলাইন সিঙ্ক চালু করো');return}
+ const m=csMeta();csBusy=true;status();let next=null;
+ try{const j=await apWeb('state_get',{since:m.base||0});csErr='';
+  if(!j.ts)next=()=>csPush(true).then(()=>{if(manual&&!csErr)toast('অনলাইনে প্রথম কপি রাখা হলো ✅ এবার অন্য ডিভাইসে একই সংযোগ দিয়ে সিঙ্ক চালু করো')});
+  else if(j.same||!j.data){if(csDirty())next=()=>csPush(false).then(()=>{if(manual&&!csErr)toast('অনলাইনে সিঙ্ক হয়েছে ✅')});else if(manual)toast('সব ঠিক আছে · সর্বশেষ ডেটা এই ডিভাইসেই আছে ✅')}
+  else if(!m.h&&csFresh())csAdopt(j,false);
+  else if(csDirty())next=()=>csAsk(j);
+  else csAdopt(j,false)}
+ catch(e){csErr=apErrMsg(e);if(manual)toast('সিঙ্ক হয়নি: '+csErr)}
+ finally{csBusy=false;status()}
+ if(next)return next();if(csPend){csPend=false;csQueue()}}
+function csAdopt(j,undo){let o=null;try{o=JSON.parse(j.data)}catch(e){}if(!o||!Array.isArray(o.projects)){csErr='অনলাইনের ডেটা পড়া গেল না';status();return}
+ if(undo)snap();const k=csKeep();S=fix(o);csKeepApply(k);saveLocal();csSave({base:j.ts,h:csHash(S),at:Date.now()});csErr='';
+ if($('#ov').hidden)render();else{needRender=true;nav()}status();
+ const who=j.device||'অন্য ডিভাইস';if(undo)undoToast(`${who}-এর ডেটা রাখা হলো`);else toast(`${who} থেকে সর্বশেষ ডেটা এসেছে`)}
+function csAsk(j){csWait=true;status();const who=esc(j.device||'অন্য ডিভাইস');
+ modal(`<h2>দুই জায়গাতেই নতুন বদল আছে</h2><p class="mut">${who}-এ${j.at?` (${esc(j.at)})`:''} কিছু বদল অনলাইনে সেভ হয়েছে, আর এই ডিভাইসেও এমন বদল আছে যা এখনো অনলাইনে যায়নি। কোনটা রাখবে?</p>
+ <p class="sm mut">${who}-এরটা রাখলে এই ডিভাইসের বদল সাথে সাথে “ফিরিয়ে আনো” চেপে ফেরত আনা যাবে। এই ডিভাইসেরটা রাখলে ${who}-এরটা অনলাইন ব্যাকআপে “আগের ভার্সন” হিসেবে থেকে যাবে।</p>
+ <div class="fbtns"><button class="btn pri" data-a="cskeepr">${who}-এরটা রাখো</button><button class="btn" data-a="cskeepl">এই ডিভাইসেরটা রাখো</button></div>`)}
+async function csChoose(remote){csWait=false;close();status();
+ if(!remote){await csPush(true);if(!csErr)toast('এই ডিভাইসেরটা রাখা হলো · অন্যটা অনলাইন ব্যাকআপে “আগের ভার্সন” হিসেবে আছে');return}
+ try{const j=await apWeb('state_get',{since:0});if(j.data)csAdopt(j,true)}catch(e){toast('আনা যায়নি: '+apErrMsg(e))}}
+function csSettings(){const a=AP(),m=csMeta(),ready=!!(a.url&&a.key);
+ return`<h3 style="margin-top:20px" id="set-cs">ফোন আর Mac-এ একই ডেটা</h3><p class="sm mut">চালু করলে তোমার সব ডেটা Qafila শিটের একটা লুকোনো ট্যাবে অনলাইনেও থাকবে। যে ডিভাইসেই খোলো, সর্বশেষ ডেটা পাবে। প্রতিদিন একটা করে অটো-ব্যাকআপ জমা থাকে, শেষ ১৪ দিনের।${ready?'':' আগে উপরের অটো-পোস্ট অংশে Web App URL আর কী বসিয়ে সেভ করো।'}</p>
+ <label class="chk" style="margin-top:8px"><input type="checkbox" data-f="csync" ${S.set.csync?'checked':''} ${ready?'':'disabled'}> অনলাইন সিঙ্ক ও অটো-ব্যাকআপ চালু</label>
+ ${S.set.csync&&ready?`<p class="sm mut">${m.at?`শেষ সিঙ্ক: ${esc(new Date(m.at).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}`:'এখনো সিঙ্ক হয়নি'}${csErr?` · <span style="color:var(--bad)">${esc(csErr)}</span>`:''}</p><div class="acts"><button class="btn sm" type="button" data-a="csnow">${ic('cloud',14)} এখনই সিঙ্ক</button><button class="btn sm gh" type="button" data-a="csrestore">অনলাইন ব্যাকআপ থেকে ফেরত আনো</button></div>`:''}`}
+async function csRestoreList(){if(!(AP().url&&AP().key)){toast('আগে Web App সংযোগ দাও');return}
+ try{toast('অনলাইন ব্যাকআপের তালিকা আনা হচ্ছে…');const j=await apWeb('state_list'),L=j.list||[];
+  const row=(d,lbl,x)=>`<div class="row"><div class="tx"><b>${lbl}</b><div class="sm mut">${esc(x.device||'')}${x.at?' · '+esc(x.at):''}${x.size?' · '+bn(Math.max(1,Math.round(x.size/1024)))+' KB':''}</div></div><button class="btn sm" data-a="csrs" data-id="${esc(d)}">ফেরত আনো</button></div>`;
+  modal(`<h2>অনলাইন ব্যাকআপ থেকে ফেরত আনো</h2><p class="sm mut">যেটা বাছবে, এখনকার ডেটা সেটা দিয়ে বদলে যাবে। ভুল হলে সাথে সাথে “ফিরিয়ে আনো” চাপা যাবে।</p>
+  ${j.prev?row('prev','আগের ভার্সন <small class="mut">শেষ বদলের ঠিক আগেরটা</small>',j.prev):''}${L.map(x=>row(x.day,esc(bnDate(x.day)),x)).join('')||'<p class="sm mut">এখনো কোনো ব্যাকআপ নেই। সিঙ্ক চালু থাকলে আজ থেকেই জমা শুরু হবে।</p>'}`)}
+ catch(e){toast('তালিকা আনা যায়নি: '+apErrMsg(e))}}
+async function csRestore(day){try{toast('ফেরত আনা হচ্ছে…');const j=await apWeb('state_snap',{day});let o=null;try{o=JSON.parse(j.data)}catch(e){}if(!o||!Array.isArray(o.projects))throw new Error('ব্যাকআপটা পড়া গেল না');
+ snap();const k=csKeep();S=fix(o);csKeepApply(k);close();persist();render();undoToast('অনলাইন ব্যাকআপ থেকে ফেরত আনা হয়েছে')}catch(e){toast('ফেরত আনা যায়নি: '+apErrMsg(e))}}
+setTimeout(()=>{try{csPull(false)}catch(e){}},2500);
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden)csPull(false);else if(csOn()&&csDirty()){clearTimeout(csT);csPush(false)}}catch(e){}});
+addEventListener('online',()=>{try{csPull(false)}catch(e){}});
+setInterval(()=>{try{if(!document.hidden)csPull(false)}catch(e){}},3*60e3);
+if(/[?&]eftest\b/.test(location.search))window.__ef={S:()=>S,openPost,openSettings,apSync,apSend,apForget,AP,persist,render,alerts,apStats,csPull,csPush,csMeta,csDirty,csHash,csRestoreList,csRestore,setS:o=>{S=o}};
 }
