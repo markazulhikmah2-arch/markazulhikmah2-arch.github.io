@@ -671,7 +671,7 @@ function openPost(id,pre={}){const p=id?S.posts.find(x=>x.id===id):null,v=p||{ch
  <label class="f">ধরন<select name="type">${Object.entries(PT).map(([k,n])=>`<option value="${k}"${k===v.type?' selected':''}>${n}</option>`).join('')}</select></label><label class="f">অবস্থা<select name="st">${PST.map(([n],i)=>`<option value="${i}"${i===+v.st?' selected':''}>${n}</option>`).join('')}</select></label></div>
  <label class="f" style="margin-top:12px">ক্যাপশন<textarea name="cap" rows="5" placeholder="ক্যাপশন এখানে রাখো। নিচের বাটন দিয়ে Claude-এর জন্য প্রম্পট কপি করতে পারো।">${esc(v.cap)}</textarea></label>
  <div class="fgrid" style="margin-top:12px"><label class="f">পোস্টের সময়<input type="time" name="time" value="${esc(v.time||'')}"></label><label class="f">ছবির লিংক (Google Drive বা সরাসরি ছবি)<input name="img" type="url" value="${esc(v.img||'')}" placeholder="https://drive.google.com/..."></label></div>
- ${apPostBox(p)}<input type="hidden" name="apgo" value="">
+ ${apPostBox(p,v)}<input type="hidden" name="apgo" value="">
  <div class="fgrid" style="margin-top:12px"><label class="f">পোস্টের লিংক<input name="link" type="url" value="${esc(v.link)}" placeholder="https://"></label><div class="fgrid" style="gap:10px"><label class="f">রিচ<input name="reach" type="number" min="0" value="${esc(v.reach)}"></label><label class="f">এনগেজমেন্ট<input name="eng" type="number" min="0" value="${esc(v.eng)}"></label></div></div>
  <div class="fbtns"><button class="btn pri" type="submit">সেভ</button><button class="btn" type="button" data-a="postprompt">${ic('copy',15)} ক্যাপশনের প্রম্পট কপি</button>${p?`<button class="btn gh" type="button" data-a="postdel" data-id="${p.id}">${ic('trash',15)} মুছো</button>`:''}</div></form>`)}
 function postPrompt(f){const ch=S.channels.find(c=>c.id===f.ch.value),a=A_(ch?.area),t=f.title.value.trim()||'{বিষয়}',ty=PT[f.type.value]||'';
@@ -992,7 +992,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  default:return}
  persist();render()});
 
-document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;const id=t.dataset.id,k=S.tasks.find(x=>x.id===id);
+document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(t.dataset.pg){t.dataset.touched='1';return}
+ if(t.name==='ch'&&t.form?.dataset.form==='post'&&t.form.page&&!t.form.page.dataset.touched){const c=S.channels.find(c=>c.id===t.value),want=c&&c.area==='a-hikmah'?'Al Hikmah Academy':'';if([...t.form.page.options].some(o=>o.value===want))t.form.page.value=want;return}
+ if(!f)return;const id=t.dataset.id,k=S.tasks.find(x=>x.id===id);
  switch(f){
  case 'tdone':k.done=t.checked;k.doneAt=t.checked?Date.now():0;if(k.sid){const p=P(k.pid),x=p?.steps?.find(y=>y.id===k.sid);if(x)x.done=t.checked}if(t.checked&&k.frog)toast('ফ্রগ শেষ! বাকি দিনটা এখন সহজ।');break;
  case 'tpid':S.timer.pid=t.value;break;
@@ -1034,7 +1036,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)r
  else if(k==='padd'){const p=P(f.dataset.pid),t=str('t');if(!p||!t)return;(p.steps||(p.steps=[])).push({id:uid(),t:t.slice(0,160),done:false});persist();$('#pside').innerHTML=pside(p);render();setTimeout(()=>$('#pside [name=t]')?.focus(),30);return}
  else if(k==='pfb'){const p=P(f.dataset.pid),items=parseFb(String(d.get('t')||''));if(!p||!items.length)return;(p.fb||(p.fb=[])).push(...items);persist();$('#pside').innerHTML=pside(p);render();toast(`${bn(items.length)}টা ফিডব্যাক চেকলিস্টে যোগ হলো`);return}
  else if(k==='goal'){const t=str('t');if(!t)return;S.goals.push({id:uid(),area:f.dataset.area,t:t.slice(0,120),target:Math.max(1,+d.get('n')||1),cur:0,src:String(d.get('src')||''),p:gPer,k:gPer==='m'?mKey():wKey()});toast('লক্ষ্য যোগ হলো')}
- else if(k==='post'){const id=f.dataset.id,p=id?S.posts.find(x=>x.id===id):{id:uid(),created:Date.now()};Object.assign(p,{title:str('title').slice(0,160),ch:String(d.get('ch')),date:str('date')||dk(),type:String(d.get('type')),st:+d.get('st')||0,cap:String(d.get('cap')||'').slice(0,5000),link:str('link').slice(0,500),reach:Math.max(0,+d.get('reach')||0),eng:Math.max(0,+d.get('eng')||0),img:str('img').slice(0,500),time:str('time').slice(0,5)});if(!id)S.posts.push(p);close();const apgo=str('apgo');if(apgo)setTimeout(()=>apSend(p,apgo==='1'),0);else toast(id?'সেভ হয়েছে':'পোস্ট ক্যালেন্ডারে যোগ হলো')}
+ else if(k==='post'){const id=f.dataset.id,p=id?S.posts.find(x=>x.id===id):{id:uid(),created:Date.now()};Object.assign(p,{title:str('title').slice(0,160),ch:String(d.get('ch')),date:str('date')||dk(),type:String(d.get('type')),st:+d.get('st')||0,cap:String(d.get('cap')||'').slice(0,5000),link:str('link').slice(0,500),reach:Math.max(0,+d.get('reach')||0),eng:Math.max(0,+d.get('eng')||0),img:str('img').slice(0,500),time:str('time').slice(0,5)});if(d.has('page'))p.page=String(d.get('page')||'').slice(0,120);if(!id)S.posts.push(p);close();const apgo=str('apgo');if(apgo)setTimeout(()=>apSend(p,apgo==='1'),0);else toast(id?'সেভ হয়েছে':'পোস্ট ক্যালেন্ডারে যোগ হলো')}
  else if(k==='series'){const ts=lines('topics');if(!ts.length)return;const gap=Math.max(1,+d.get('gap')||1);let dd=str('date')||dk();ts.forEach(t=>{S.posts.push({id:uid(),title:t.slice(0,160),ch:String(d.get('ch')),date:dd,type:String(d.get('type')),st:0,cap:'',link:'',reach:0,eng:0,created:Date.now()});dd=addD(dd,gap)});close();toast(`${bn(ts.length)}টা পোস্ট ক্যালেন্ডারে বসানো হলো`)}
  else if(k==='channels'){const rows=$$('#chrows .chr').map(r=>({id:$('.id',r).value||'c-'+uid(),n:$('.n',r).value.trim().slice(0,60),area:$('.a',r).value,per:Math.max(1,Math.min(28,+$('.p',r).value||1))})).filter(c=>c.n);S.channels=rows;close();toast('চ্যানেল সেভ হয়েছে')}
  else if(k==='areas'){const rows=$$('#arrows .chr').map(r=>({id:$('.id',r).value||'a-'+uid(),n:$('.n',r).value.trim().slice(0,60),pri:$('.pr',r).value,c:$('.c',r).value||'#4b57ff'})).filter(a=>a.n);if(!rows.length){toast('অন্তত একটা ক্ষেত্র রাখো');return}S.areas=rows;close();toast('ক্ষেত্র সেভ হয়েছে')}
@@ -1108,11 +1110,17 @@ connect().catch(()=>status());initDesk().catch(()=>{});
    শিটের ভেতরের Apps Script নির্ধারিত সময়ে পোস্ট করে। Edit Flow শুধু শিটে পোস্ট পাঠায় আর ফলাফল পড়ে।
    Claude-এর ভেতরে: Google Sheets কানেক্টর (mcp)। বাইরে: শিটের Web App (URL + কী)। */
 const AP_SHEET='1LFbsTp-etsJok_moDDFyINcJiVRJyjEdkFDnX5nzOj8';
-const AP_H={date:'তারিখ',text:'পোস্টের লেখা',img:'ছবির লিংক',note:'নোট',st:'অবস্থা',ok:'অনুমোদন',time:'সময়',links:'লিংক',id:'EF-ID'};
+const AP_H={date:'তারিখ',text:'পোস্টের লেখা',img:'ছবির লিংক',note:'নোট',st:'অবস্থা',ok:'অনুমোদন',time:'সময়',links:'লিংক',id:'EF-ID',page:'পেজ'};
 const AP=()=>S.set.ap||(S.set.ap={sheet:AP_SHEET,ch:'c-qfb',url:'',key:'',last:0,try:0,err:'',gone:[]});
 let apMcp,apBusy=false;
 async function apBack(){if(INCLAUDE){if(apMcp===undefined)apMcp=await claude.use('mcp').catch(()=>null);if(apMcp)return'mcp'}const a=AP();return a.url&&a.key?'web':''}
 const apReady=()=>INCLAUDE||!!(AP().url&&AP().key);
+/* খালি = মূল পেজ (Qafila)। অন্য নাম দিলে শিটের স্ক্রিপ্ট সেই পেজে পোস্ট করে — পেজটা শিটের মেনু থেকে যুক্ত করা থাকতে হয়, নইলে পোস্ট হয় না, ❌ দেখায়। */
+const AP_PAGES=[['','Hikmah Hajj-Umrah Kafela (মূল পেজ)'],['Al Hikmah Academy','Al Hikmah Academy'],['Al Hikmah Foundation','Al Hikmah Foundation']];
+function apPageDef(v){if(v&&typeof v.page==='string')return v.page;const c=S.channels.find(c=>c.id===v?.ch);return c&&c.area==='a-hikmah'?'Al Hikmah Academy':''}
+const apPageName=pg=>pg?pg:'মূল পেজ';
+function apPageSel(v){const cur=apPageDef(v),opts=AP_PAGES.some(([k])=>k===cur)?AP_PAGES:[...AP_PAGES,[cur,cur]];
+ return`<label class="f" style="margin-top:10px">কোন পেজে যাবে<select name="page" data-pg="1">${opts.map(([k,n])=>`<option value="${esc(k)}"${k===cur?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`}
 function apErrMsg(e){const c=e?.code,m={needs_reauth:'Google Sheets কানেক্টরের সংযোগ শেষ হয়ে গেছে — claude.ai Settings → Connectors থেকে আবার সংযোগ দাও',server_not_connected:'Google Sheets কানেক্টর যুক্ত নেই — claude.ai Settings → Connectors থেকে যোগ করো',selection_required:'একাধিক Google Sheets কানেক্টর আছে — কোনটা ব্যবহার হবে বেছে দাও',not_in_manifest:'এই পেজে Google Sheets ব্যবহারের অনুমতি বন্ধ আছে',approval_required:'Google Sheets ব্যবহারের অনুমতি দরকার — আবার চেষ্টা করে Allow চাপো',blocked_by_policy:'প্রতিষ্ঠানের নিয়মে Google Sheets এখানে বন্ধ',not_granted:'এই ভিউতে কানেক্টর চলে না',capability_disabled:'এই ভিউতে কানেক্টর চলে না'};return m[c]||String(e?.message||e||'অজানা সমস্যা').slice(0,160)}
 async function apCall(tool,input){const r=await apMcp.callTool('Google Sheets',tool,input,{cache:false});let p=r?.payload??r;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}if(p&&p.content&&!Array.isArray(p.content))p=p.content;return p}
 async function apWeb(action,data={}){const a=AP();let r;try{r=await fetch(a.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:a.key,action,...data})})}catch(e){throw new Error(navigator.onLine?'শিটের Web App-এ পৌঁছানো যায়নি — URL ঠিক আছে কিনা দেখো':'ইন্টারনেট নেই')}
@@ -1130,15 +1138,15 @@ const apLink=(s,host)=>{const m=String(s||'').match(new RegExp('https://www\\.'+
 function apModel(values){const h=(values[0]||[]).map(x=>String(x).trim()),I={};for(const k in AP_H)I[k]=h.indexOf(AP_H[k]);
  const rows=[];let free=0;for(let r=1;r<values.length;r++){const v=values[r]||[],g=k=>I[k]<0?'':String(v[I[k]]??'');const text=g('text').trim(),id=g('id').trim(),links=g('links');
   if(!text&&!id&&!links.trim()){if(!free)free=r+1;continue}
-  rows.push({row:r+1,id,date:apDate(g('date')),time:apTime(g('time')),text,img:g('img').trim(),st:g('st'),ok:/^(true|হ্যাঁ|yes)$/i.test(g('ok').trim()),fb:apLink(links,'facebook'),ig:apLink(links,'instagram')})}
+  rows.push({row:r+1,id,date:apDate(g('date')),time:apTime(g('time')),text,img:g('img').trim(),st:g('st'),ok:/^(true|হ্যাঁ|yes)$/i.test(g('ok').trim()),fb:apLink(links,'facebook'),ig:apLink(links,'instagram'),page:g('page').trim()})}
  return{h,I,rows,free:free||Math.max(values.length+1,2)}}
 async function apLoad(){let M=apModel(await apRead());if(!M.h.length||M.I.text<0)throw new Error('শিটে “পোস্টের লেখা” কলাম পাওয়া যায়নি — ঠিক শিট দেওয়া হয়েছে কিনা দেখো');
  if(M.I.id<0){await apWrite(`${apCol(M.h.length+1)}1`,[[AP_H.id]]);M=apModel(await apRead())}return M}
-function apApply(p,r){p.ap={row:r.row,ok:r.ok,s:r.st,fb:r.fb,ig:r.ig};if(r.fb){p.st=3;if(!p.link)p.link=r.fb}else if(r.ok&&p.st<2)p.st=2}
+function apApply(p,r){p.ap={row:r.row,ok:r.ok,s:r.st,fb:r.fb,ig:r.ig};if(typeof p.page!=='string'&&r.page)p.page=r.page;if(r.fb){p.st=3;if(!p.link)p.link=r.fb}else if(r.ok&&p.st<2)p.st=2}
 async function apSync(manual){if(apBusy)return;apBusy=true;const a=AP();a.try=Date.now();if(manual)toast('শিটের সাথে সিঙ্ক হচ্ছে…');
  try{const M=await apLoad(),gone=new Set(a.gone||[]),byId=new Map(S.posts.map(p=>[p.id,p])),seen=new Set(),tags=[];let imp=0,done=0;
   for(const r of M.rows){if(r.id&&gone.has(r.id))continue;let p=r.id?byId.get(r.id):null;
-   if(!p){if(!r.text)continue;p={id:r.id||uid(),created:Date.now(),ch:a.ch,date:r.date||dk(),type:'poster',title:apTitle(r.text),st:0,cap:r.text,link:'',reach:0,eng:0,img:r.img,time:r.time};S.posts.push(p);byId.set(p.id,p);imp++;if(!r.id)tags.push([r.row,p.id])}
+   if(!p){if(!r.text)continue;p={id:r.id||uid(),created:Date.now(),ch:a.ch,date:r.date||dk(),type:'poster',title:apTitle(r.text),st:0,cap:r.text,link:'',reach:0,eng:0,img:r.img,time:r.time,page:r.page||''};S.posts.push(p);byId.set(p.id,p);imp++;if(!r.id)tags.push([r.row,p.id])}
    const was=p.st;apApply(p,r);if(was<3&&p.st===3)done++;seen.add(p.id)}
   for(const p of S.posts)if(p.ap&&!seen.has(p.id))delete p.ap;
   for(const[row,id]of tags)await apWrite(`${apCol(M.I.id+1)}${row}`,[[id]]);
@@ -1150,12 +1158,13 @@ async function apSend(p,ok){if(!p)return;if(!String(p.cap||'').trim()){toast('�
  if(p.ap?.fb){toast('এই পোস্টটা আগেই প্রকাশ হয়ে গেছে');return}
  if(!apReady()){toast('আগে অটো-পোস্টের সংযোগ সেট করো','সেটিংস',()=>openSettings('ap'));return}
  toast(ok?'শিডিউল করা হচ্ছে…':'শিটে পাঠানো হচ্ছে…');
- try{const M=await apLoad(),r=M.rows.find(x=>x.id===p.id);if(r?.fb){apApply(p,r);persist();render();toast('এই পোস্টটা আগেই প্রকাশ হয়ে গেছে');return}
+ try{let M=await apLoad();if(p.page&&M.I.page<0){await apWrite(`${apCol(M.h.length+1)}1`,[[AP_H.page]]);M=apModel(await apRead())}
+  const r=M.rows.find(x=>x.id===p.id);if(r?.fb){apApply(p,r);persist();render();toast('এই পোস্টটা আগেই প্রকাশ হয়ে গেছে');return}
   const row=r?r.row:M.free,arr=Array(M.h.length).fill(null),set=(k,v)=>{if(M.I[k]>=0)arr[M.I[k]]=v};
-  set('date',apSheetDate(p.date));set('text',p.cap);set('img',p.img||'');set('note',r?null:(p.title||''));set('st','');set('ok',!!ok);set('time',p.time||'');set('id',p.id);
+  set('date',apSheetDate(p.date));set('text',p.cap);set('img',p.img||'');set('note',r?null:(p.title||''));set('st','');set('ok',!!ok);set('time',p.time||'');set('id',p.id);set('page',p.page||'');
   await apWrite(`A${row}:${apCol(M.h.length)}${row}`,[arr]);
   AP().gone=(AP().gone||[]).filter(x=>x!==p.id);p.ap={row,ok:!!ok,s:'',fb:'',ig:''};if(p.st<2)p.st=2;persist();render();
-  toast(ok?`শিডিউল হয়েছে · ${bnDate(p.date)}${p.time?' '+p.time:''} থেকে ১০ মিনিটের মধ্যে Facebook${p.img?' + Instagram':''}-এ যাবে`:'শিটে পাঠানো হয়েছে · অনুমোদনের অপেক্ষায়')}
+  toast(ok?`শিডিউল হয়েছে · ${bnDate(p.date)}${p.time?' '+p.time:''} থেকে ১০ মিনিটের মধ্যে ${p.page?esc(p.page)+' পেজের ':''}Facebook${p.img?' + Instagram':''}-এ যাবে`:'শিটে পাঠানো হয়েছে · অনুমোদনের অপেক্ষায়')}
  catch(e){toast('পাঠানো যায়নি: '+apErrMsg(e))}}
 async function apForget(p){if(!p?.ap||p.ap.fb)return;const a=AP();a.gone=[...(a.gone||[]),p.id].slice(-200);
  try{const M=await apLoad(),r=M.rows.find(x=>x.id===p.id);if(r&&!r.fb&&M.I.ok>=0)await apWrite(`${apCol(M.I.ok+1)}${r.row}`,[[false]])}catch(e){toast('শিটে অনুমোদন তোলা যায়নি: '+apErrMsg(e))}}
@@ -1165,14 +1174,14 @@ async function apTest(f){const a=AP();if(f){const sid=String(f.apsheet?.value||'
 function apMark(p){if(!p.ap||p.ap.fb)return'';return/❌/.test(p.ap.s||'')?'⚠️ ':p.ap.ok?'⏰ ':'📤 '}
 function apState(p){const x=p.ap;if(!x)return'';if(x.fb)return'প্রকাশিত ✅'+(p.stat?' · '+apStatLine(p):'');if(/❌/.test(x.s||''))return x.s;if(x.s)return x.s;return x.ok?'⏰ শিডিউলে আছে — নির্ধারিত সময়ে যাবে':'📤 শিটে আছে, অনুমোদন বাকি'}
 const apA=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
-function apPostBox(p){if(!apReady())return`<div class="apbox"><span class="sm mut">${ic('send',14)} Facebook + Instagram-এ অটো-পোস্ট চালু করতে <button class="lt" type="button" data-a="apset">সেটিংসে সংযোগ দাও</button>।</span></div>`;
- const x=p?.ap;return`<div class="apbox"><div class="sm"><b>অটো-পোস্ট (Facebook + Instagram)</b>${x?`<div class="mut" style="margin-top:2px">${esc(apState(p))}${x.fb?` · ${apA(x.fb,'Facebook')}${x.ig?' · '+apA(x.ig,'Instagram'):''}`:''}</div>`:`<div class="mut" style="margin-top:2px">ক্যাপশন, ছবি আর সময় দিয়ে শিডিউল করো। ছবি না দিলে শুধু Facebook-এ যাবে।</div>`}</div>
- ${x?.fb?'':`<div class="acts" style="margin-top:8px"><button class="btn sm pri" type="button" data-a="apgo" data-v="1">${ic('send',14)} ${x?.ok?'আপডেট করে শিডিউল রাখো':'অনুমোদন দিয়ে শিডিউল করো'}</button><button class="btn sm gh" type="button" data-a="apgo" data-v="0">${x?.ok?'অনুমোদন তুলে নাও':'শুধু শিটে পাঠাও'}</button></div>`}</div>`}
+function apPostBox(p,v){if(!apReady())return`<div class="apbox"><span class="sm mut">${ic('send',14)} Facebook + Instagram-এ অটো-পোস্ট চালু করতে <button class="lt" type="button" data-a="apset">সেটিংসে সংযোগ দাও</button>।</span></div>`;
+ const x=p?.ap;return`<div class="apbox"><div class="sm"><b>অটো-পোস্ট (Facebook + Instagram)</b>${x?`<div class="mut" style="margin-top:2px">${esc(apState(p))}${x.fb?` · ${apA(x.fb,'Facebook')}${x.ig?' · '+apA(x.ig,'Instagram'):''}`:''}</div>`:`<div class="mut" style="margin-top:2px">ক্যাপশন, ছবি আর সময় দিয়ে শিডিউল করো। ছবি না দিলে শুধু Facebook-এ যাবে।</div>`}${x?.fb&&p.page?`<div class="mut">পেজ: ${esc(p.page)}</div>`:''}</div>
+ ${x?.fb?'':apPageSel(v||p)}${x?.fb?'':`<div class="acts" style="margin-top:8px"><button class="btn sm pri" type="button" data-a="apgo" data-v="1">${ic('send',14)} ${x?.ok?'আপডেট করে শিডিউল রাখো':'অনুমোদন দিয়ে শিডিউল করো'}</button><button class="btn sm gh" type="button" data-a="apgo" data-v="0">${x?.ok?'অনুমোদন তুলে নাও':'শুধু শিটে পাঠাও'}</button></div>`}</div>`}
 function apCard(){const a=AP();
  if(!apReady())return`<section class="card mt"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>অটো-পোস্ট · Facebook + Instagram</h2></div><p class="sm mut">শিডিউল করা পোস্ট নির্ধারিত সময়ে নিজে থেকে পেজে যাবে, আর প্রকাশ হলে এখানে নিজে থেকেই “পোস্ট হয়েছে” হবে।</p><div class="acts"><button class="btn sm pri" data-a="apset">সংযোগ দাও</button></div></section>`;
  const ps=S.posts.filter(p=>p.ap),err=ps.filter(p=>/❌/.test(p.ap.s||'')),sch=ps.filter(p=>p.ap.ok&&!p.ap.fb&&!/❌/.test(p.ap.s||'')).sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||''))),wait=ps.filter(p=>!p.ap.ok&&!p.ap.fb),ms=monthStart(),pub=ps.filter(p=>p.ap.fb&&ds(p.date)>=ms).length;
  const when=a.last?new Date(a.last).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'এখনো হয়নি';
- const row=p=>`<div class="row"><span class="dot" style="background:${/❌/.test(p.ap.s||'')?'var(--bad)':p.ap.ok?'var(--ok)':'var(--warn)'};border-radius:50%"></span><div class="tx"><button class="lt" data-a="postopen" data-id="${p.id}"><b>${esc(p.title||PT[p.type])}</b></button><div class="sm mut">${bnDate(p.date)}${p.time?' · '+esc(p.time):''} · ${esc(apState(p))}</div></div>${/❌/.test(p.ap.s||'')?`<button class="btn sm" data-a="apretry" data-id="${p.id}">আবার চেষ্টা</button>`:''}</div>`;
+ const row=p=>`<div class="row"><span class="dot" style="background:${/❌/.test(p.ap.s||'')?'var(--bad)':p.ap.ok?'var(--ok)':'var(--warn)'};border-radius:50%"></span><div class="tx"><button class="lt" data-a="postopen" data-id="${p.id}"><b>${esc(p.title||PT[p.type])}</b></button><div class="sm mut">${bnDate(p.date)}${p.time?' · '+esc(p.time):''}${p.page?' · '+esc(p.page):''} · ${esc(apState(p))}</div></div>${/❌/.test(p.ap.s||'')?`<button class="btn sm" data-a="apretry" data-id="${p.id}">আবার চেষ্টা</button>`:''}</div>`;
  return`<section class="card mt"><div class="ch"><h2><span class="hi">${ic('send',16)}</span>অটো-পোস্ট · Facebook + Instagram</h2><div class="acts">${!INCLAUDE&&a.url?`<button class="btn sm" data-a="aprun">${ic('play',13)} এখনই চেক</button><button class="btn sm" data-a="apstats">${ic('chart',13)} ফলাফল</button>`:''}<button class="btn sm" data-a="apsync">${ic('cloud',13)} সিঙ্ক</button></div></div>
  <div class="kpis" style="margin:4px 0 8px">${kpi('শিডিউলে',bn(sch.length)+'টা','সময় হলে নিজে থেকে যাবে',sch.length?1:0,'var(--ok)','clock')}${kpi('অনুমোদন বাকি',bn(wait.length)+'টা','শিটে আছে, টিক দেওয়া নেই',wait.length?1:0,'var(--warn)','bell')}${kpi('এই মাসে প্রকাশিত',bn(pub)+'টা','অটো-পোস্টে',Math.min(1,pub/30),'var(--clip)','send')}${kpi('সমস্যা',bn(err.length)+'টা',err.length?'নিচে কারণ দেখো':'সব ঠিক আছে',err.length?1:0,'var(--bad)','alert')}</div>
  ${err.map(row).join('')}${sch.slice(0,5).map(row).join('')}${!err.length&&!sch.length?`<p class="sm mut">শিডিউলে কিছু নেই। পোস্ট খুলে “অনুমোদন দিয়ে শিডিউল করো” চাপো।</p>`:''}
